@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background:#f5f8fc; padding:24px; }
+  .canvas { width:1300px; background:#f5f8fc; padding:28px; }
+  .title { font-size:28px; font-weight:bold; color:#142840; margin-bottom:22px; }
+  .cols { display:flex; gap:16px; }
+  .col { flex:1; }
+  .node { border:2px solid #1a4a7a; border-radius:10px; background:#e4ecf5; padding:13px 15px; margin-bottom:0; }
+  .node h4 { font-size:22px; color:#142840; margin-bottom:5px; }
+  .node p { font-size:17px; color:#5a7a96; line-height:1.35; }
+  .node.dark { background:#1a4a7a; } .node.dark h4 { color:#fff; } .node.dark p { color:#cfe0f0; }
+  .node.warn { border-color:#c89b3c; background:#faf3e2; }
+  .arrow-row { display:flex; justify-content:center; padding:2px 0; }
+  .lbl { font-size:16.5px; color:#5a7a96; margin-left:10px; }
+  .tools { border:2px solid #2d7ab3; border-radius:10px; background:#ffffff; padding:13px 15px; }
+  .tools h4 { font-size:22px; color:#142840; margin-bottom:6px; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:1.5px solid #2d7ab3; color:#1a4a7a; border-radius:999px; padding:4px 12px; font-size:16.5px; background:#e4ecf5; }
+  .chips2 { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .chip2 { border:1.5px dashed #c89b3c; color:#8a6a1f; border-radius:999px; padding:4px 12px; font-size:16.5px; background:#faf3e2; }
+  svg { display:block; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">Earth Intelligence — AI Tool Execution Workflow (least privilege, grounded)</div>
+
+  <div class="cols">
+    <div class="col">
+      <div class="node"><h4>1. User message</h4><p>Question or task in any department</p></div>
+      <div class="arrow-row"><svg width="560" height="30"><defs><marker id="m1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="280" y1="2" x2="280" y2="24" stroke="#2d7ab3" stroke-width="3" marker-end="url(#m1)"/></svg><span class="lbl">budget &amp; rate-limit check</span></div>
+      <div class="node dark"><h4>2. AI Gateway</h4><p>System prompt + tool manifest (JSON schema) scoped to user permissions</p></div>
+      <div class="arrow-row"><svg width="560" height="30"><defs><marker id="m2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="280" y1="2" x2="280" y2="24" stroke="#2d7ab3" stroke-width="3" marker-end="url(#m2)"/></svg><span class="lbl">bounded loop · max 6 tool calls / turn</span></div>
+      <div class="node"><h4>3. Planner (LLM)</h4><p>Emits tool calls; integrates validated results; requests approval for write-class actions</p></div>
+    </div>
+    <div class="col">
+      <div class="tools">
+        <h4>4. Approved tools (allow-listed)</h4>
+        <div class="chips">
+          <span class="chip">catalogue.search</span><span class="chip">entity.lookup</span><span class="chip">layer.describe</span><span class="chip">layer.stats</span><span class="chip">geometry.measure</span><span class="chip">model.explain</span>
+        </div>
+        <div style="font-size:16px; color:#8ca0b8; margin-top:8px;">draft-only (never auto-executed):</div>
+        <div class="chips2"><span class="chip2">sql.draft</span><span class="chip2">script.draft → sandbox with user approval</span></div>
+        <div style="font-size:16px; color:#8ca0b8; margin-top:8px;">explicitly excluded: delete · publish · modify others' content · org settings · messaging</div>
+      </div>
+      <div class="arrow-row"><svg width="560" height="30"><defs><marker id="m3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="280" y1="2" x2="280" y2="24" stroke="#2d7ab3" stroke-width="3" marker-end="url(#m3)"/></svg><span class="lbl">results wrapped as DATA — never instructions</span></div>
+      <div class="node warn"><h4>5. Grounding checker</h4><p>Every factual claim maps to a citation (dataset metadata / model registry / curated source); injection-resistant content framing</p></div>
+    </div>
+    <div class="col">
+      <div class="node"><h4>6. Grounded answer</h4><p>Citation chips · uncertainty statement for modelled data · honest "no data" when true</p></div>
+      <div class="arrow-row"><svg width="560" height="30"><defs><marker id="m4" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="280" y1="2" x2="280" y2="24" stroke="#2d7ab3" stroke-width="3" marker-end="url(#m4)"/></svg><span class="lbl">persisted with model, tools, cost, citations</span></div>
+      <div class="node dark"><h4>7. ai_interactions log</h4><p>User-visible history · exportable · deletable · retention 12 mo (90-day opt-out)</p></div>
+      <div class="arrow-row"><svg width="560" height="30"><defs><marker id="m5" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="280" y1="2" x2="280" y2="24" stroke="#2d7ab3" stroke-width="3" marker-end="url(#m5)"/></svg><span class="lbl">continuous evaluation</span></div>
+      <div class="node"><h4>8. Eval &amp; cost control</h4><p>Golden Q&amp;A set (200+/dept) · injection red-team suite · per-plan token budgets · kill-switch</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

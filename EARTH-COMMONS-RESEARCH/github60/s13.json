@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/federicodeponte/opendraft",
+    "name": "federicodeponte/opendraft: The open-source agent system",
+    "snippet": "The open - source agent system that writes research papers with verified citations . Every citation checked against Crossref, OpenAlex and Semantic Scholar.",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/topics/reference-manager?l=python&o=desc&s=updated",
+    "name": "reference-manager",
+    "snippet": "A reference library for scientists, in the terminal: drop PDFs in an inbox and they are identified, filed, converted to Markdown , cited and served to AI agents ... Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://writing-resources.github.io/awesome-scientific-writing",
+    "name": "Awesome Scientific Writing",
+    "snippet": "JabRef - Open source bibliography reference manager . ScholarRef - Convert citation styles (APA 7, Harvard, Vancouver) directly inside Word .docx files. Read more",
+    "host_name": "writing-resources.github.io",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESkwEBxCJF19kuj7oHmbojmb0cyu0iIRd70ebqfiElvpmDeMYufAMVNPP-BQ9dzNoK4J5XfDjBs7CAKl-VS_APg9TFEWFYsSlZ898nAAUKhwhHcw4_OmultdscC8MU4F7ICkRNPo6GPC5aH3UUsVHHLdbsawP9_GTO8TQMkf-2POGTGfgDeR8aupRMF2Mmm4ZSVuvB9XM&gsessionid=BXrFKfhdk82p9Iy_0rrhNJ0yW7iZ0ZaWSb98-B48nc2rPCr13IYdRQ",
+    "name": "Cite a paper using github markdown syntax",
+    "snippet": "I am coding a readme for a repo in github, and I want to add a reference to a paper. What is the most adequate way to code in the citation? e.g. ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZwHEIkXX75tnmHh4PROa2-677Vmbal61_WzV5M3yF8uvqMNqGCldwzKsiVKitOlQldmcd0FE5WcrD2S5okf5rNG6Ay5Al2eutTm7ynlCKmqvAei0Go05vbrldRZGWUF-33b3gY4vccs&gsessionid=BXrFKfhdk82p9Iy_0rrhNJ0yW7iZ0ZaWSb98-B48nc2rPCr13IYdRQ",
+    "name": "semantic-scholar · GitHub Topics",
+    "snippet": "The open - source agent system that writes research papers with verified citations . Every citation checked against Crossref, OpenAlex and Semantic Scholar.",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESngEBxCJF10UI1suZLLE4qhkdGIu9JGhjRdiU3W1frwwGAEn54VowrdrPKF3S6eTtkph6_dZjuTDm2R0_AGBP1MvGpxveEW_6H-WXbhM3Sal4JKc5aG5b1qKrl6JPG6sHHVPX2WZqdoOCdiBsqZD25XBwLXo_LTM2iN_hADM7Gi71hkVJPVKO8e5wRK1FO0e3BpyIjZFQHcUWHdz8fp9NXQ&gsessionid=BXrFKfhdk82p9Iy_0rrhNJ0yW7iZ0ZaWSb98-B48nc2rPCr13IYdRQ",
+    "name": "7 open-source repos to help write, submit, and review",
+    "snippet": "OpenDraft has 450+ stars and uses 19 agents for research , outlining, writing , citation checking, and export . Its useful twist is verifying ... Read more",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZgHEIkXX1P_pQGWhtzVRYRjb120eJbZXMkxX80y_MKUMiP5WOgNTcA-L6VT52DieJfBr6_FmarN0tch2znI48fWh5MwxZLBF5kSZkDKqqK3ZRPZ1kd01TqGgSPSJhUz0UioDA3_lxA&gsessionid=BXrFKfhdk82p9Iy_0rrhNJ0yW7iZ0ZaWSb98-B48nc2rPCr13IYdRQ",
+    "name": "StructuredLabs/waldtex: Your Markdown files",
+    "snippet": "WaldTeX is a free, open-source, local-first IDE for writing scientific documents . Thesis / Book. Manage your references without leaving the editor. Export ...",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESagHEIkXXucATTJ_K2IWrdBE9uBLFGOPP0-o1AYSCyZ66xVThXxn2oe21QHzIVYcc47Y8idjqcTNPN5gFZjgvTEr_2aId7NgcEa9gpKS2mckUpKAgm0689CZeSiGfS5djW2K10ul51qA4eBo&gsessionid=BXrFKfhdk82p9Iy_0rrhNJ0yW7iZ0ZaWSb98-B48nc2rPCr13IYdRQ",
+    "name": "List of Open-Source Software for Research Data",
+    "snippet": "Sep 11, 2026 — Zettlr: Free and Open Source Software (FOSS) Markdown editor with a WYSIWYG-style interface, native LaTeX formula support, Zotero integration ... Read more",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "Sep 11, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAEShgEBxCJF15oe9uHsbQ49bIEELLMUJCoGDnGESNxq5QO5OgxbzN4qaqDtULZ2Veibyg6p4tYWCLXg5YM0vjNoEXDBkh-3qW-1RRKX_f08A4u6kIuWJqjWM4zhgZ7XF4devajtvxy2JWhdr2E_PnWlaQJaHCoUBwmMYlePsdymyi_Xy3A6i3E3xw&gsessionid=BXrFKfhdk82p9Iy_0rrhNJ0yW7iZ0ZaWSb98-B48nc2rPCr13IYdRQ",
+    "name": "Collaborate on research papers with GitHub - Dmitri Soshnikov",
+    "snippet": "Apr 27, 2021 — You can use it from web interface (which has github integration), and also an open - source command-line tool to convert your markdown writing ... Read more",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "Apr 27, 2021",
+    "favicon": ""
+  }
+]

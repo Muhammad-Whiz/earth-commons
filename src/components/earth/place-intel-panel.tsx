@@ -1,0 +1,575 @@
+'use client';
+
+// Place Intel: click anywhere on the map, get a prediction-grade briefing for that exact point.
+// Every number is real and sourced; upstream failures surface verbatim.
+import { useQuery } from '@tanstack/react-query';
+import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ShareLinkButton } from '@/components/earth/share-button';
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Separator } from '@/components/ui/separator';
+
+export interface PlaceIntelData {
+  lat: number;
+  lon: number;
+  radiusKm: number;
+  place?: {
+    display: string | null;
+    city: string | null;
+    state: string | null;
+    country: string | null;
+    countryCode: string | null;
+    source: string;
+  } | null;
+  elevation?: { elevationM: number; method: string; attribution: string; voidNote?: string | null } | null;
+  weather?: {
+    current: { time?: string | null; tempC?: number | null; humidityPct?: number | null; precipMm?: number | null; windKmh?: number | null; pressureHpa?: number | null; label?: string | null };
+    next24h: { time: string; mm: number; prob: number | null }[];
+    days: { date: string; label: string | null; tMax: number | null; tMin: number | null; precipMm: number | null; precipProb: number | null }[];
+    rainHours24: number;
+    rainDays7: number;
+    rainDays16: number;
+    timezone: string | null;
+    attribution: string;
+  } | null;
+  rainEnsemble?: {
+    models: { id: string; label: string }[];
+    meanDaily: { date: string; meanMm: number | null; spreadMm: number | null; agree: string | null }[];
+    note: string;
+    attribution: string;
+  } | null;
+  flood?: {
+    available: boolean;
+    days?: { date: string; discharge: number | null; histMean: number | null }[];
+    risk?: string;
+    sentence?: string;
+    flaggedDays?: string[];
+    note?: string;
+    attribution: string;
+  } | null;
+  climate?: {
+    baseline: { tempC: number; precipMm: number } | null;
+    projections: { period: string; dTempC: number; dPrecipPct: number }[];
+    modelNote: string;
+    attribution: string;
+  } | null;
+  hazards?: { quakes: HazardLite[]; gdacs: HazardLite[]; errors: string[] };
+  volcano?: { found: boolean; volcanoes: { name: string; elevationM: number | null; distanceKm: number | null }[]; predictabilityNote: string; sources: string[]; error?: string | null };
+  news?: { items: { title: string; url: string; domain?: string; date?: string }[]; window: string | null; error: string | null; attribution: string };
+  osmFeatures?: {
+    radiusKm: number;
+    counts: Record<string, number>;
+    groups: Record<string, { group: string; kind: string; name: string; distanceKm: number; lat: number; lon: number }[]>;
+    total: number;
+    truncated: boolean;
+    source: string;
+    error?: string;
+    softNote?: string;
+  };
+  errors: Record<string, string>;
+  fetchedAt: number;
+  cached?: boolean;
+}
+
+// V3 Phase 11: subset of the /api/watch/archive response the panel renders
+interface ArchiveHistoryData {
+  lat: number;
+  lon: number;
+  years: number;
+  start: string;
+  end: string;
+  monthly: { date: string; tempC: number | null; precipMm: number | null }[];
+  stats: {
+    months: number;
+    avgTempC: number | null;
+    avgPrecipMm: number | null;
+    firstHalfAvgTempC: number | null;
+    lastHalfAvgTempC: number | null;
+    tempChangeC: number | null;
+    firstHalfAvgPrecipMm: number | null;
+    lastHalfAvgPrecipMm: number | null;
+    precipChangePct: number | null;
+    wettestMonth: { date: string; precipMm: number } | null;
+    warmestMonth: { date: string; tempC: number } | null;
+  };
+  note: string;
+  attribution: string;
+}
+
+interface HazardLite {
+  id: string; kind: string; title: string; place?: string | null;
+  lat: number; lon: number; distanceKm: number;
+  magnitude?: number | null; alertLevel?: string | null; time?: string | null; url?: string | null;
+}
+
+function Section({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+        {icon} {title}
+      </h3>
+      <div className="text-sm">{children}</div>
+    </section>
+  );
+}
+
+function RainBars({ hours }: { hours: { time: string; mm: number; prob: number | null }[] }) {
+  const max = Math.max(0.5, ...hours.map((h) => h.mm));
+  return (
+    <div className="flex items-end gap-[2px] h-10" aria-label="Next 24 hours rain bars">
+      {hours.map((h, i) => (
+        <div
+          key={h.time + i}
+          className="flex-1 rounded-t bg-sky-600/80 min-w-[3px]"
+          style={{ height: `${Math.max(2, (h.mm / max) * 100)}%` }}
+          title={`${h.time.slice(11, 16)} ${h.mm} mm${h.prob != null ? `, ${h.prob}%` : ''}`}
+        />
+      ))}
+    </div>
+  );
+}
+
+function exportPdf(d: PlaceIntelData) {
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
+  const fmt = (n: unknown, unit = '') => (n == null ? 'n/a' : `${n}${unit}`);
+  const w = d.weather, f = d.flood, c = d.climate;
+  const rows: string[] = [];
+  rows.push(`<h1>Place Brief: ${esc(d.place?.city ?? d.place?.display ?? 'Unknown place')}</h1>`);
+  rows.push(`<p class="muted">${esc(d.place?.display ?? '')} | ${d.lat.toFixed(4)}, ${d.lon.toFixed(4)}${d.elevation ? ` | elevation ${fmt(d.elevation.elevationM, ' m')}` : ''}<br/>Generated ${new Date(d.fetchedAt).toLocaleString()} by EARTH COMMONS</p>`);
+  if (w) {
+    rows.push(`<h2>Weather now</h2><p>${fmt(w.current.tempC, ' C')} ${esc(w.current.label ?? '')}, humidity ${fmt(w.current.humidityPct, '%')}, wind ${fmt(w.current.windKmh, ' km/h')}, pressure ${fmt(w.current.pressureHpa, ' hPa')}.</p>`);
+    rows.push(`<p>Rain next 24 h: ${fmt(Math.round(w.rainHours24 * 10) / 10, ' mm')} | 7 days: ${fmt(Math.round(w.rainDays7 * 10) / 10, ' mm')} | 16 days: ${fmt(Math.round(w.rainDays16 * 10) / 10, ' mm')} (${esc(w.timezone ?? '')}).</p>`);
+  }
+  if (d.rainEnsemble?.meanDaily?.length) {
+    const wet = d.rainEnsemble.meanDaily.filter((x) => (x.meanMm ?? 0) > 1).slice(0, 8);
+    rows.push(`<h2>Upcoming rain (3-model mean: ${esc(d.rainEnsemble.models.map((m) => m.label).join(', '))})</h2>`);
+    rows.push(wet.length ? `<ul>${wet.map((x) => `<li>${esc(x.date)}: ${x.meanMm} mm mean, spread ${x.spreadMm} mm, agreement ${esc(x.agree)}</li>`).join('')}</ul>` : '<p>No wet days (&gt;1 mm) in the 16-day window across the 3-model mean.</p>');
+    rows.push(`<p class="muted">${esc(d.rainEnsemble.note)}</p>`);
+  }
+  if (f) {
+    rows.push(`<h2>Flood outlook</h2><p>${f.available ? `${esc(f.risk)}: ${esc(f.sentence)}` : esc(f.note)}</p>`);
+    if (f.flaggedDays?.length) rows.push(`<p>Days above 1.3x seasonal mean: ${esc(f.flaggedDays.join(', '))}</p>`);
+  }
+  if (c?.baseline) {
+    rows.push(`<h2>Climate change at this place (CMIP6 MRI-AGCM3-2-S)</h2><p>Baseline 1991-2020: ${c.baseline.tempC} C mean annual temp, ${c.baseline.precipMm} mm annual precip.</p>`);
+    for (const p of c.projections) rows.push(`<p>${esc(p.period)}: ${p.dTempC >= 0 ? '+' : ''}${p.dTempC} C, ${p.dPrecipPct >= 0 ? '+' : ''}${p.dPrecipPct}% precip vs baseline.</p>`);
+  } else {
+    rows.push(`<h2>Climate change at this place</h2><p class="muted">Section unavailable this request: ${esc(d.errors.climate ?? 'upstream quota exhausted, resets daily')}</p>`);
+  }
+  const hz = d.hazards;
+  if (hz) {
+    rows.push(`<h2>Nearby hazards (${d.radiusKm} km radius)</h2>`);
+    rows.push(hz.quakes.length ? `<ul>${hz.quakes.map((q) => `<li>M${q.magnitude ?? '?'} earthquake, ${q.distanceKm} km: ${esc(q.title)}${q.time ? `, ${new Date(q.time).toLocaleString()}` : ''}</li>`).join('')}</ul>` : '<p>No M2.5+ earthquakes within the radius in the last 24 h.</p>');
+    rows.push(hz.gdacs.length ? `<ul>${hz.gdacs.map((g) => `<li>${esc(g.kind)} ${esc(g.title)}, ${g.distanceKm} km${g.alertLevel ? `, alert ${esc(g.alertLevel)}` : ''}</li>`).join('')}</ul>` : '<p>No active GDACS events within the radius.</p>');
+    if (hz.errors.length) rows.push(`<p class="muted">Source errors: ${esc(hz.errors.join(' | '))}</p>`);
+  }
+  if (d.volcano?.found) {
+    rows.push(`<h2>Volcano context</h2><ul>${d.volcano.volcanoes.map((v) => `<li>${esc(v.name)}${v.elevationM ? `, ${v.elevationM} m` : ''}${v.distanceKm != null ? `, ${v.distanceKm} km` : ''}</li>`).join('')}</ul>`);
+    rows.push(`<p class="muted">${esc(d.volcano.predictabilityNote)}</p>`);
+  }
+  if (d.osmFeatures && d.osmFeatures.total > 0) {
+    const cnt = d.osmFeatures.counts;
+    const parts = [
+      `${cnt.amenity ?? 0} amenities`, `${cnt.buildings ?? 0} buildings`, `${cnt.railStops ?? 0} rail stops`,
+      `${cnt.tourism ?? 0} tourism`, `${cnt.historic ?? 0} historic`, `${cnt.power ?? 0} power`,
+      `${cnt.manMade ?? 0} infrastructure`, `${cnt.airfields ?? 0} airfields`,
+    ];
+    rows.push(`<h2>OSM features within ${d.osmFeatures.radiusKm} km</h2><p>${esc(parts.join(' | '))}${d.osmFeatures.truncated ? ' (result capped, honest truncation)' : ''}.</p>`);
+    const nearest = Object.values(d.osmFeatures.groups).flat().filter((x) => x.name).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 8);
+    if (nearest.length) rows.push(`<ul>${nearest.map((x) => `<li>${esc(x.name)} (${esc(x.kind)}, ${x.distanceKm} km)</li>`).join('')}</ul>`);
+  } else if (d.osmFeatures?.error) {
+    rows.push(`<h2>OSM features nearby</h2><p class="muted">Section unavailable this request: ${esc(d.osmFeatures.error)}</p>`);
+  }
+  if (d.news?.items?.length) {
+    rows.push(`<h2>Recent local news (${esc(d.news.window)} window, GDELT)</h2><ul>${d.news.items.slice(0, 8).map((n) => `<li>${esc(n.title)} (${esc(n.domain ?? '')})</li>`).join('')}</ul>`);
+  }
+  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
+  rows.push('<p class="muted">Screening-grade briefing from open data. Not an official warning product: always confirm with your national meteorological or disaster management authority.</p>');
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Place Brief</title><style>
+    body { font-family: Georgia, serif; max-width: 640px; margin: 40px auto; color: #1a2b22; line-height: 1.5; }
+    h1 { font-size: 22px; border-bottom: 2px solid #0f6e52; padding-bottom: 6px; }
+    h2 { font-size: 15px; color: #0f6e52; margin-top: 18px; }
+    ul { padding-left: 18px; } li { margin-bottom: 3px; }
+    .muted { color: #5a6b60; font-size: 12px; }
+  </style></head><body>${rows.join('')}</body></html>`;
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  document.body.appendChild(iframe);
+  iframe.srcdoc = html;
+  iframe.onload = () => {
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+    setTimeout(() => iframe.remove(), 4000);
+  };
+}
+
+export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat: number } | null; onClose: () => void }) {
+  const { data, isPending, isFetching, error } = useQuery<PlaceIntelData>({
+    queryKey: ['place-intel', point?.lat?.toFixed(3), point?.lng?.toFixed(3)],
+    enabled: !!point,
+    staleTime: 5 * 60_000,
+    retry: 1,
+    queryFn: async () => {
+      const r = await fetch(`/api/intel/place?lat=${point!.lat}&lon=${point!.lng}`);
+      if (!r.ok) throw new Error(`Place Intel HTTP ${r.status}`);
+      return r.json();
+    },
+  });
+
+  // V3 Phase 11: the historical ERA5 record for this point (independent fetch,
+  // the archive route owns its own caching + error contract)
+  const hist = useQuery<ArchiveHistoryData>({
+    queryKey: ['place-intel-history', point?.lat?.toFixed(2), point?.lng?.toFixed(2)],
+    enabled: !!point,
+    staleTime: 30 * 60_000,
+    retry: 1,
+    queryFn: async () => {
+      const r = await fetch(`/api/watch/archive?lat=${point!.lat}&lon=${point!.lng}&years=30`);
+      const j = (await r.json().catch(() => null)) as (ArchiveHistoryData & { error?: string }) | null;
+      if (!r.ok || !j) throw new Error(j?.error ?? `Archive HTTP ${r.status}`);
+      return j;
+    },
+  });
+
+  if (!point) return null;
+  const d = data;
+
+  return (
+    <aside
+      className="absolute right-2 top-2 bottom-16 z-40 w-full max-w-[400px] sm:w-[400px] flex flex-col bg-background/98 backdrop-blur border rounded-lg shadow-lg place-intel-panel"
+      aria-label="Place Intel panel"
+    >
+      <div className="flex items-start justify-between gap-2 p-3 border-b">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5">
+            <MapPin className="h-4 w-4 text-primary shrink-0" />
+            <h2 className="text-sm font-semibold truncate font-display">
+              {d?.place?.city ?? d?.place?.display ?? (isPending ? 'Locating...' : 'Unknown place')}
+            </h2>
+          </div>
+          <p className="text-[11px] text-muted-foreground tnum">
+            {point.lat.toFixed(4)}, {point.lng.toFixed(4)}
+            {d?.elevation ? ` | ${d.elevation.elevationM} m` : ''}
+            {d?.place?.country ? ` | ${d.place.country}` : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {data && (
+            <ShareLinkButton
+              kind="place_brief"
+              label="Share Place Brief as a public link"
+              iconOnly
+              className="h-8 w-8"
+              buildPayload={() => ({
+                brief: {
+                  lat: data.lat,
+                  lon: data.lon,
+                  placeName: (data.place?.city ?? data.place?.display ?? 'Unknown place').slice(0, 120),
+                  radiusKm: data.radiusKm,
+                  fetchedAt: data.fetchedAt,
+                  elevationM: data.elevation?.elevationM ?? null,
+                  weatherTempC: data.weather?.current?.tempC ?? null,
+                  weatherWindKmh: data.weather?.current?.windKmh ?? null,
+                  weatherPrecipMm: data.weather?.current?.precipMm ?? null,
+                  floodReturnYears: (data.flood?.available
+                    ? `${data.flood.risk ?? ''}: ${data.flood.sentence ?? ''}`
+                    : data.flood?.note ?? 'n/a'
+                  ).trim().slice(0, 120) || 'n/a',
+                  climateScenario: (data.climate?.projections?.[0]?.period ?? '').slice(0, 60),
+                  climateDelta: (data.climate?.projections ?? [])
+                    .map((p) => `${p.period}: ${p.dTempC >= 0 ? '+' : ''}${p.dTempC} C, precip ${p.dPrecipPct >= 0 ? '+' : ''}${p.dPrecipPct}%`)
+                    .join('; ')
+                    .slice(0, 160),
+                  quakeCount: data.hazards?.quakes?.length ?? 0,
+                  gdacsCount: data.hazards?.gdacs?.length ?? 0,
+                  volcanoCount: data.volcano?.volcanoes?.length ?? 0,
+                  osmFeatureCount: data.osmFeatures?.total ?? 0,
+                  newsCount: data.news?.items?.length ?? 0,
+                  sourceErrors: Object.entries(data.errors ?? {})
+                    .slice(0, 10)
+                    .map(([k, v]) => `${k}: ${String(v).slice(0, 60)}`),
+                },
+              })}
+            />
+          )}
+          {data && (
+            <Button variant="ghost" size="icon" aria-label="Export Place Brief as PDF" onClick={() => exportPdf(data)}>
+              <Printer className="h-4 w-4" />
+            </Button>
+          )}
+          <Button variant="ghost" size="icon" aria-label="Close Place Intel panel" onClick={onClose}>
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex-1 overflow-y-auto scroll-slim p-3 space-y-4">
+        {isPending && (
+          <div className="space-y-3" aria-live="polite">
+            <Skeleton className="h-16 w-full" />
+            <Skeleton className="h-20 w-full" />
+            <Skeleton className="h-16 w-full" />
+            <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+              <Loader2 className="h-3 w-3 animate-spin" /> composing briefing from 8 live sources...
+            </p>
+          </div>
+        )}
+        {error && (
+          <div className="text-sm text-destructive">Place Intel request failed: {(error as Error).message}</div>
+        )}
+        {d && (
+          <>
+            {d.weather && (
+              <Section icon={<CloudRain className="h-3.5 w-3.5" />} title="Weather now + next 24 h rain">
+                <p className="tnum">
+                  {d.weather.current.tempC ?? '?'} C, {d.weather.current.label ?? 'n/a'} | humidity {d.weather.current.humidityPct ?? '?'}% | wind {d.weather.current.windKmh ?? '?'} km/h
+                </p>
+                <div className="mt-2">
+                  <RainBars hours={d.weather.next24h} />
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    rain next 24 h: {Math.round(d.weather.rainHours24 * 10) / 10} mm | 7 days: {Math.round(d.weather.rainDays7 * 10) / 10} mm | 16 days: {Math.round(d.weather.rainDays16 * 10) / 10} mm
+                  </p>
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-1">{d.weather.attribution}</p>
+              </Section>
+            )}
+
+            {d.rainEnsemble?.meanDaily?.length ? (
+              <Section icon={<Activity className="h-3.5 w-3.5" />} title="Rain prediction, model spread">
+                <div className="space-y-1">
+                  {d.rainEnsemble.meanDaily.filter((x) => (x.meanMm ?? 0) > 1).slice(0, 5).map((x) => (
+                    <div key={x.date} className="flex items-center justify-between text-xs tnum">
+                      <span>{x.date}</span>
+                      <span className="flex items-center gap-2">
+                        <span>{x.meanMm} mm</span>
+                        <Badge variant={x.agree === 'high' ? 'default' : x.agree === 'medium' ? 'secondary' : 'outline'} className="h-4 px-1 text-[9px]">
+                          {x.agree} agreement
+                        </Badge>
+                      </span>
+                    </div>
+                  ))}
+                  {!d.rainEnsemble.meanDaily.some((x) => (x.meanMm ?? 0) > 1) && (
+                    <p className="text-xs text-muted-foreground">No wet days above 1 mm in the 16-day model mean.</p>
+                  )}
+                </div>
+                <p className="text-[10px] text-muted-foreground mt-1">{d.rainEnsemble.note}</p>
+              </Section>
+            ) : null}
+
+            {d.flood && (
+              <Section icon={<Waves className="h-3.5 w-3.5" />} title="Flood outlook (GloFAS)">
+                {d.flood.available ? (
+                  <>
+                    <div className="flex items-center gap-2">
+                      <Badge variant={d.flood.risk === 'high' ? 'destructive' : d.flood.risk === 'elevated' ? 'default' : 'outline'}>
+                        {d.flood.risk}
+                      </Badge>
+                      <span className="text-xs">{d.flood.sentence}</span>
+                    </div>
+                    {d.flood.flaggedDays?.length ? (
+                      <p className="text-[11px] text-muted-foreground mt-1">Days above 1.3x seasonal mean: {d.flood.flaggedDays.slice(0, 6).join(', ')}{d.flood.flaggedDays.length > 6 ? '...' : ''}</p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">{d.flood.note}</p>
+                )}
+                <p className="text-[10px] text-muted-foreground mt-1">{d.flood.attribution}</p>
+              </Section>
+            )}
+
+            <Section icon={<Globe2 className="h-3.5 w-3.5" />} title="Climate change at this place">
+              {d.climate?.baseline ? (
+                <>
+                  <p className="tnum text-xs">
+                    Baseline 1991-2020: {d.climate.baseline.tempC} C mean annual temp, {d.climate.baseline.precipMm} mm annual precip
+                  </p>
+                  <div className="mt-1.5 space-y-1">
+                    {d.climate.projections.map((p) => (
+                      <p key={p.period} className="tnum text-xs">
+                        {p.period}: <span className={p.dTempC > 0 ? 'text-destructive' : ''}>{p.dTempC >= 0 ? '+' : ''}{p.dTempC} C</span>, precip {p.dPrecipPct >= 0 ? '+' : ''}{p.dPrecipPct}%
+                      </p>
+                    ))}
+                  </div>
+                  <p className="text-[10px] text-muted-foreground mt-1">{d.climate.modelNote}</p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  CMIP6 section unavailable this request: {d.errors.climate ?? 'upstream daily quota exhausted (resets tomorrow)'}
+                </p>
+              )}
+            </Section>
+
+            {/* V3 PHASE 11: recorded history at this point (real ERA5 archive) */}
+            <Section icon={<History className="h-3.5 w-3.5" />} title="Past climate, recorded history">
+              {hist.isLoading ? (
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5"><Loader2 className="h-3 w-3 animate-spin" /> loading the ERA5 record...</p>
+              ) : hist.error ? (
+                <p className="text-[11px] text-muted-foreground break-words">Archive record unavailable this request: {hist.error instanceof Error ? hist.error.message : String(hist.error)}</p>
+              ) : hist.data && hist.data.stats.months > 0 ? (
+                <>
+                  <p className="tnum text-xs">
+                    {hist.data.stats.months} months of ERA5 reanalysis, {hist.data.start.slice(0, 7)} to {hist.data.end.slice(0, 7)}: average {hist.data.stats.avgTempC} C, {hist.data.stats.avgPrecipMm} mm/month
+                  </p>
+                  <p className="tnum text-xs mt-1">
+                    First half vs second half of the window: <span className={hist.data.stats.tempChangeC !== null && hist.data.stats.tempChangeC > 0 ? 'text-destructive' : ''}>{hist.data.stats.tempChangeC !== null && hist.data.stats.tempChangeC >= 0 ? '+' : ''}{hist.data.stats.tempChangeC ?? 'n/a'} C</span>, precip {hist.data.stats.precipChangePct !== null && hist.data.stats.precipChangePct >= 0 ? '+' : ''}{hist.data.stats.precipChangePct ?? 'n/a'}%
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    Warmest month {hist.data.stats.warmestMonth ? `${hist.data.stats.warmestMonth.date.slice(0, 7)} at ${hist.data.stats.warmestMonth.tempC} C` : 'n/a'} · wettest {hist.data.stats.wettestMonth ? `${hist.data.stats.wettestMonth.date.slice(0, 7)} at ${hist.data.stats.wettestMonth.precipMm} mm` : 'n/a'} · full interactive record in Time Machine
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">{hist.data.attribution}</p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">No archive rows for this point.</p>
+              )}
+            </Section>
+
+            {/* V3 PHASE 11: honest satellite-archive deep links (link-outs only, no pixel hosting claims) */}
+            <Section icon={<Satellite className="h-3.5 w-3.5" />} title="Satellite archives at this point">
+              <p className="text-[10px] text-muted-foreground mb-1.5">
+                Earth Commons does not host or process satellite pixels. These open the official archives centered on this point; scene selection and download happen there.
+              </p>
+              <a
+                href={`https://browser.dataspace.copernicus.eu/?zoom=11&lat=${point.lat.toFixed(3)}&lng=${point.lng.toFixed(3)}&themeId=DEFAULT-THEME`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-md border px-2 py-1.5 hover:bg-accent transition-colors"
+              >
+                <p className="text-xs font-medium">Copernicus Browser (ESA)</p>
+                <p className="text-[10px] text-muted-foreground">Sentinel-1/2/3/5P and Landsat scenes around this point in the official ESA portal</p>
+              </a>
+              <a
+                href={`https://worldview.earthdata.nasa.gov/?v=${(point.lng - 1).toFixed(2)},${(point.lat - 1).toFixed(2)},${(point.lng + 1).toFixed(2)},${(point.lat + 1).toFixed(2)}&t=${new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-md border px-2 py-1.5 mt-1.5 hover:bg-accent transition-colors"
+              >
+                <p className="text-xs font-medium">NASA Worldview (Earthdata)</p>
+                <p className="text-[10px] text-muted-foreground">Daily MODIS/VIIRS imagery around this point, yesterday's date, in NASA's own browser</p>
+              </a>
+            </Section>
+
+            <Section icon={<TriangleAlert className="h-3.5 w-3.5" />} title={`Nearby hazards (${d.radiusKm} km)`}>
+              {d.hazards?.quakes?.length ? (
+                <ul className="space-y-0.5">
+                  {d.hazards.quakes.map((q) => (
+                    <li key={q.id} className="text-xs tnum">
+                      M{q.magnitude ?? '?'} {q.distanceKm} km: {q.title}
+                      {q.time ? `, ${new Date(q.time).toLocaleString()}` : ''}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted-foreground">No M2.5+ earthquakes within the radius in the last 24 h (USGS).</p>
+              )}
+              {d.hazards?.gdacs?.length ? (
+                <ul className="space-y-0.5 mt-1.5">
+                  {d.hazards.gdacs.map((g) => (
+                    <li key={g.kind + g.id} className="text-xs">
+                      <Badge variant={g.alertLevel === 'Red' ? 'destructive' : 'outline'} className="h-4 px-1 text-[9px] mr-1">{g.kind}{g.alertLevel ? ` ${g.alertLevel}` : ''}</Badge>
+                      {g.title}, {g.distanceKm} km
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted-foreground mt-1.5">No active GDACS events within the radius.</p>
+              )}
+              {d.hazards?.errors?.length ? (
+                <p className="text-[10px] text-amber-600 mt-1">{d.hazards.errors.join(' | ')}</p>
+              ) : null}
+            </Section>
+
+            {d.volcano && (
+              <Section icon={<Mountain className="h-3.5 w-3.5" />} title="Volcano context">
+                {d.volcano.found ? (
+                  <ul className="space-y-0.5">
+                    {d.volcano.volcanoes.map((v, i) => (
+                      <li key={v.name + i} className="text-xs">
+                        {v.name}{v.elevationM ? ` (${v.elevationM} m)` : ''}{v.distanceKm != null ? `, ${v.distanceKm} km` : ''}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-muted-foreground">No mapped volcano within 50 km (OSM natural=volcano via Overpass).</p>
+                )}
+                {d.volcano.error && (
+                  <p className="text-[10px] text-amber-600 mt-1">Volcano proximity lookup failed: {d.volcano.error}</p>
+                )}
+                {d.volcano.found && <p className="text-[10px] text-muted-foreground mt-1">{d.volcano.predictabilityNote}</p>}
+              </Section>
+            )}
+
+            {d.osmFeatures && (
+              <Section icon={<MapPin className="h-3.5 w-3.5" />} title={`OSM features within ${d.osmFeatures.radiusKm} km`}>
+                {d.osmFeatures.error ? (
+                  <p className="text-xs text-amber-600">OSM feature census failed this request: {d.osmFeatures.error}</p>
+                ) : d.osmFeatures.total === 0 ? (
+                  <div className="space-y-1">
+                    <p className="text-xs text-muted-foreground">Nothing mapped in this radius yet: genuinely empty in OpenStreetMap here.</p>
+                    {d.osmFeatures.softNote && <p className="text-[10px] text-amber-600">{d.osmFeatures.softNote}</p>}
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap gap-1">
+                      {([
+                        ['amenity', 'amenities'], ['buildings', 'buildings'], ['railStops', 'rail stops'],
+                        ['tourism', 'tourism'], ['historic', 'historic'], ['power', 'power'],
+                        ['manMade', 'infrastructure'], ['airfields', 'airfields'],
+                      ] as [string, string][]).filter(([k]) => (d.osmFeatures?.counts[k] ?? 0) > 0).map(([k, label]) => (
+                        <Badge key={k} variant="secondary" className="text-[10px] gap-1">
+                          {d.osmFeatures?.counts[k]} {label}
+                        </Badge>
+                      ))}
+                    </div>
+                    {d.osmFeatures.truncated && (
+                      <p className="text-[10px] text-amber-600">Result capped at 300 elements, counts are a floor not an exact total.</p>
+                    )}
+                    {Object.values(d.osmFeatures.groups).flat().filter((x) => x.name).sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6).map((x, i) => (
+                      <p key={x.name + i} className="text-xs">
+                        {x.name} <span className="text-[10px] text-muted-foreground">({x.kind}, {x.distanceKm} km)</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+                <p className="text-[10px] text-muted-foreground mt-1">Live OpenStreetMap census via Overpass (ODbL): amenities, tourism, historic, infrastructure, power, rail stops, airfields, buildings.</p>
+              </Section>
+            )}
+
+            <Section icon={<Newspaper className="h-3.5 w-3.5" />} title="Recent local news">
+              {d.news?.items?.length ? (
+                <ul className="space-y-1">
+                  {d.news.items.slice(0, 6).map((n, i) => (
+                    <li key={n.url + i} className="text-xs">
+                      <a href={n.url} target="_blank" rel="noreferrer" className="hover:underline">
+                        {n.title}
+                      </a>
+                      <span className="text-[10px] text-muted-foreground"> {n.domain ?? ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No headlines returned{d.news?.window ? ` (searched last ${d.news.window})` : ''}: {d.news?.error ?? 'nothing found'}
+                </p>
+              )}
+              <p className="text-[10px] text-muted-foreground mt-1">{d.news?.attribution}</p>
+            </Section>
+
+            <Separator />
+            <p className="text-[10px] text-muted-foreground">
+              Composed {new Date(d.fetchedAt).toLocaleString()}{d.cached ? ' (cached, up to 10 min old)' : ''}
+              {isFetching ? ' | refreshing...' : ''}
+              {Object.keys(d.errors).length ? ` | sections down: ${Object.keys(d.errors).join(', ')}` : ''}
+              . Screening-grade briefing from open data, not an official warning product: confirm with your national meteorological or disaster management authority.
+            </p>
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}

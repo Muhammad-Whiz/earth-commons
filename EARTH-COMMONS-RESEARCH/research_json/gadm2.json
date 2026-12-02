@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://gadm.org/data.html",
+    "name": "GADM data",
+    "snippet": "The data are freely available for academic use and other non-commercial use . Redistribution, or commercial use, is not allowed without prior permission. See ... Read more",
+    "host_name": "gadm.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://gadm.org/license.html",
+    "name": "License",
+    "snippet": "The data are freely available for academic use and other non-commercial use. Redistribution or commercial use is not allowed without prior permission.",
+    "host_name": "gadm.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://gadm.org",
+    "name": "GADM",
+    "snippet": "GADM provides maps and spatial data for all countries and their sub-divisions . You can browse our maps or download the data to make your own maps.",
+    "host_name": "gadm.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESXwHEIkXXe_eL4Fak-STJdLnlkx72Pag8Yz0KQPdBUhrt7C73nSt8fuSryLIpvRgvVfriD-_nwf6SJHAuIH2SyUwitZI41ZSAQVoD9NI47oPG0jOpqqDvDz4G6BM40lqe&gsessionid=d46sPsNR4flpYmxncKRpPHop8b_CG26xcepFWup_AB0p9Gd22KFEMw",
+    "name": "GADM",
+    "snippet": "GADM is not freely available for commercial use . The GADM project created the spatial data for many countries from spatial databases provided by national ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  }
+]

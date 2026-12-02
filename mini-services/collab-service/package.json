@@ -1,0 +1,13 @@
+{
+  "name": "earth-collab-service",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EARTH COMMONS collab realtime layer (V3 Phase 10): socket.io fanout for shared projects, notes, pins and threads (port 3004). The database stays the source of truth via /api/collab routes.",
+  "scripts": {
+    "dev": "bun --hot index.ts",
+    "start": "bun index.ts"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  }
+}

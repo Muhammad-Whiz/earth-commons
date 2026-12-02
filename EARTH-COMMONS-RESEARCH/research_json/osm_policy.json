@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://operations.osmfoundation.org/policies/tiles",
+    "name": "Tile Usage Policy",
+    "snippet": "OpenStreetMap ( OSM ) data is free for everyone to use . Our tile servers are not: they are funded by donations and sponsorship, and capacity is limited.",
+    "host_name": "operations.osmfoundation.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://wiki.openstreetmap.org/wiki/Tile_usage_policy",
+    "name": "Tile usage policy",
+    "snippet": "Mar 15, 2026 — The official tile usage policy can now be found at https://operations.osmfoundation.org/ policies / tiles /. If you see this image instead of ... Read more",
+    "host_name": "wiki.openstreetmap.org",
+    "rank": 1,
+    "date": "Mar 15, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://help.openstreetmap.org/questions/16377/commercial-use-of-open-street-tiles",
+    "name": "Commercial use of Open street tiles.",
+    "snippet": "The short answer is that using the data is acceptable . That carries the ODbL licence and produced works, such as a render of a map, can be any licence you ...",
+    "host_name": "help.openstreetmap.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESbwHEIkXXdyM-KAMkY8QJWwTkeNkj4turUsCw8TodmaV1OTVTXUau-80qZ4HQRFCgFtv1hVHIghWtchNhvJP6aXaAUPLxU9rxlg8HJosj2XqryFnwrRf4K_K7AWmOiaULrA6MoRjywDyvkCJl3NYd4A&gsessionid=fZ3u8-4dUfvHR_dOQhMtszRla1wbOa7ren37xLauB-uGdLGJCBSE8A",
+    "name": "ODbL: OpenStreetMap Attribution & Commercial Use",
+    "snippet": "Jul 13, 2026 — ODbL does not restrict commercial use . The Tile Usage Policy prohibits bulk downloading Limit: 250 requests per second (not formalized, but ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Jul 13, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESoAEBxCJF137-qkTAFkLxB_kLyyqRigPxduUMSvHRetwr6-zHwoFs7Rcfb-DdX-nTMBfvUc9-A5fEMO3dd7KAZlZI8nCQkHkiurEK8Dw1QDMnfpA6o1f8iOhNGscLlFgOdW-Xvo7uhm829XJ0vWGQuJG6cqjP3pQZ7n-q7tSAPIgnW1hMK79vj4Vb__nQ4nVYY5-bPqzJyujaDPQkGNbkhprM&gsessionid=fZ3u8-4dUfvHR_dOQhMtszRla1wbOa7ren37xLauB-uGdLGJCBSE8A",
+    "name": "Commercial use Application in Enterprise Environment",
+    "snippet": "Aug 7, 2017 — If you don't want to set up your own tile server , then you can look into commercial offerings on https://wiki. openstreetmap .org/wiki/ ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Aug 7, 2017",
+    "favicon": ""
+  }
+]

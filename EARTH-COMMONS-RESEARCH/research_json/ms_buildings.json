@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://planetarycomputer.microsoft.com/dataset/ms-buildings",
+    "name": "Microsoft Building Footprints | Planetary Computer",
+    "snippet": "The data is freely available for download and use under ODbL . This dataset complements our other releases. For more information, see the ... Read more",
+    "host_name": "planetarycomputer.microsoft.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://wiki.openstreetmap.org/wiki/Microsoft_Building_Footprint_Data",
+    "name": "Microsoft Building Footprint Data",
+    "snippet": "Microsoft has released multiple building footprint datasets, all of which are licensed under the same Open Database License (ODbL ) as OpenStreetMap.",
+    "host_name": "wiki.openstreetmap.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/microsoft/usbuildingfootprints",
+    "name": "microsoft/USBuildingFootprints: Computer generated",
+    "snippet": "Oct 8, 2026 — This dataset contains 129,591,852 computer generated building footprints . License (ODbL).",
+    "host_name": "github.com",
+    "rank": 2,
+    "date": "Oct 8, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESpQEBxCJF18N6apoXPuhLvtZNEw1UwBNQEFnB-p24pftpHslwpY-f6ORd6DeO49SqyX5eiQ0hXj1rhWkelNDMkI4fMN12tvhLxDhnaHAcd9JLSdQ45wh9K0f3ZyuMIz6G3mLf4RHGaAVVNtnp3wjrTtcxDVLtLh04SySf4hsmTrhea6A07_-_Y4Mcv4281ttS2mfau5eQPewI4RlMMEc2rOXBYpjw4oA&gsessionid=B4KDgWm5T1C7VIY_hc73XiEBK_G5RpGutj_kBHgnl0aWFY2_IJtJDg",
+    "name": "Microsoft has released new and updated building footprints",
+    "snippet": "Jan 14, 2022 — Microsoft offers access to this data under the Open Data Commons Open Database License ( ODbL ). Released June 7, 2023",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Jan 14, 2022",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESiAEBxCJF179LZ_FvIe3d00ScEdZMZcQJM_zKLm3pViCVK-t6MMyZUA3Cn0yMUV2IUUMcD8socKZRVT_mRVBjxf9VkRwErMEUi4YRYSrOz0vN6TUG5GVxJhIFDAjk03vZWV9P0kLWdaNPr54FzScfkDcjmiBsXemQDESqesKunUJ_kgd2Nnlot1rn&gsessionid=B4KDgWm5T1C7VIY_hc73XiEBK_G5RpGutj_kBHgnl0aWFY2_IJtJDg",
+    "name": "Microsoft Building Footprints - Tiles | ArcGIS Hub",
+    "snippet": "Microsoft recently released a free set of deep learning generated building footprints … the raw data is available at Github. ODbL 1.0 License View license ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://sourceforge.net/projects/saga-gis",
+    "name": "SAGA GIS download",
+    "snippet": "Download SAGA GIS for free . License GNU General Public License version 2.0 (GPLv2), GNU Library or Lesser General Public License version 2.0 (LGPLv2)",
+    "host_name": "sourceforge.net",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://saga-gis.sourceforge.io/en/about/about.html",
+    "name": "Introduction",
+    "snippet": "SAGA source codes have been licenced under the GNU General Public Licence or GPL . The GPL requires derived works to be available under the same or a comparable ...",
+    "host_name": "saga-gis.sourceforge.io",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://sourceforge.net/projects/saga-gis/files/SAGA%20-%207/SAGA%20-%207.8.2/saga-7.8.2_x64.zip/download",
+    "name": "Download saga-7.8.2_x64.zip (SAGA GIS)",
+    "snippet": "SAGA - System for Automated Geoscientific Analyses - is a Geographic Information System (GIS) software. This software is made available under the licence GPL v ...",
+    "host_name": "sourceforge.net",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESbgHEIkXXLSl9ImHgsTFYmgXtIud67_WCVeKvPfo3Ili2BXyVl11m_xppe8rIYAEkiOepTUGwCx406fPC2v67P0eo2YuWTHBMyIdUfwgUYVT_SLLE4C0BxwuglsFxfrzrJ0Pr5eZ5SE68_AGud6au&gsessionid=M5dQDrWat2QcMvPu77muko5rK6EyVcKtnknW7DvIrCJxx8SLdFjuPw",
+    "name": "FAQ - SAGA GIS",
+    "snippet": "The GPL requires derived works to be available under the same or a comparable licence , with other words derived works have to become Open Source as well. For a ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESrAEBxCJF12JP-ajJMQSy8w-WIGmUDHWuwHS84piO4ML6zBh2KnTUUM8NWgWApXr9DwgCFGn3TOwSnBxODj1mJZwRXS0Y7JQHPU4iMZUWfegyMzAhogQ1x_9Wa402AAgwzbIcwLks68cLbOuEFnVTOUY_p2U7YQa0qEJd-V0EF-I84KSr_lgGRYtGYpqiuFBXAxPbbv9Fc2Y_ydr2bVakOseIJWfLGiMOxUSWo7ng&gsessionid=M5dQDrWat2QcMvPu77muko5rK6EyVcKtnknW7DvIrCJxx8SLdFjuPw",
+    "name": "Download saga-9.8.1_x64_setup.exe (SAGA GIS)",
+    "snippet": "SAGA - System for Automated Geoscientific Analyses - is a Geographic Information System (GIS) software with immense capabilities for geodata processing and ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.mapbox.com/pricing",
+    "name": "Mapbox pricing",
+    "snippet": "Use our pricing calculators to preview free tiers and usage-based pricing for each Mapbox product. Monthly loads Cost per 1,000 Up to 50,000 Free 50,001 – 100, ...",
+    "host_name": "www.mapbox.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://storerocket.io/learn/mapbox-pricing",
+    "name": "Is Mapbox Free? Complete Pricing Breakdown for 2026",
+    "snippet": "Sep 3, 2026 — Free (under 100K). Total, $50/month. Only the map loads exceed the free tier . Geocoding and Directions are still free. Example: Large Retailer ... Read more",
+    "host_name": "storerocket.io",
+    "rank": 1,
+    "date": "Sep 3, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://superdupr.com/blog/mapbox-pricing",
+    "name": "Mapbox Pricing 2026: Free Tier, Map Loads, Geocoding, and",
+    "snippet": "Oct 23, 2026 — Mapbox is free up to 50,000 web map loads , as of October 23, 2026, then $5 per 1,000 map loads and $2 per 1,000 routing calls.",
+    "host_name": "superdupr.com",
+    "rank": 2,
+    "date": "Oct 23, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESagHEIkXXTYICdKYBfjXi_EdlI_96cySRgRdhAck6Xa-QG6cfmWRBr_wO3cXrZ6FY1FrTAJQpmdIamp4UOZu4G4JcCiJE7rHpWhIUG4SRe85oFpgDbDhqqKYaoI4b-itYdENb95RF4LLtOOg&gsessionid=I8vccws4g6y_0aTBn3mf3Qm5YMR2WF_FKXZOn6pEki8co03PuVRbNw",
+    "name": "Mapbox Pricing | UsagePricing",
+    "snippet": "Oct 31, 2026 — Mapbox pricing 2026: free tiers on most APIs , then volume bands such as $5.00 per 1000 web map loads after 50000 and $4.00 per 1000 mobile ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Oct 31, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESWAHEIkXXNnJFi6YNml3UCKH-OMYpslU9sJXvG__y_FomxYFS-wNu5OoaVxoHCZHyW4TO61p6odH34LcMTN9m_4YgPG9KDor11EWECzhAj46snaSBwW9_-1o&gsessionid=I8vccws4g6y_0aTBn3mf3Qm5YMR2WF_FKXZOn6pEki8co03PuVRbNw",
+    "name": "Mapbox Maps",
+    "snippet": "Yes, every Mapbox product has a meaningful free tier and Mapbox Maps offers a certain amount of free MAUs, map loads , and monthly requests.",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

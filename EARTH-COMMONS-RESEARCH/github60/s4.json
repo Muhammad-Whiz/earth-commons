@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/topics/weather-map",
+    "name": "weather-map · GitHub Topics",
+    "snippet": "Nov 14, 2026 — A free, open-source live weather map : animated wind, radar, satellite, lightning and alerts from public NOAA data.",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "Nov 14, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/rainviewer/rainviewer-api-example",
+    "name": "rainviewer-api-example",
+    "snippet": "How to use RainViewer API : simple HTML + JS code which render an animated weather radar overlay on the map - rainviewer/rainviewer-api-example.",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAEScQHEIkXXLPnFYkTzxG6IPDrMth2ybAf_eLkLIHmkdP8po9iwTd4auaFfUCpGwvRYJapi0-90OH-uOXyXUFSDiLjUS4Py1qzaE5cbc5tRBbbt6AK4BwNksZqmw0N2BGi09cqGijtIfb70cmVREEOeOpME&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "Weather Maps API",
+    "snippet": "Contains the past 2 hours of weather radar data with 10-minute intervals. Suitable to display in applications, on websites, or in any other mapping software. Read more",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESawHEIkXX-CDoe6aM-Ey3jzm0SCCPmdSQ02XjZM9Q_g8oGpN_IFc_t5fSJgc-Upudebcouistx7jcwqKsC86kEv3j8-3inuBTPgvNtiKEtGFBCP0esBAnQ6-UA0IsUpC7rkuiTpF819jp0z6o&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "jpettitt/weather-radar-card: A rain radar card using the tiled",
+    "snippet": "This card displays animated weather radar loops within Home Assistant. It supports multiple radar data sources and map styles, real - time lightning,",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESawHEIkXXYbYVVVaRGVhZcToZmoEVGLLluOOtysy6hAAS841z7_qcsek9hFGscg7aYjSuKZ3S2pU6C3-RWZvp1x2mSKhXMfL2W03lHeL3inqHhNozEUA_oR33gl1wPvInbCqFm2o3apMQ7G22&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "open-weather-map-api",
+    "snippet": "☁️ Get Local and International weather forecasts from the most accurate Weather Forecasting Technology featuring up to the minute Weather Reports. Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESaAHEIkXXrM--8OqE_Nh7dEBYuApLP5sNcfzldq7GpZjrUWTH5Uem6ZWEcswtRt-vJQ_2QLhLNkuPq3EEUh2KFFGG0aj1RCNke9DNTC7bQTvLF5pxkGZjLCUPIvJJa_MfUZrfU9w6D9lF&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "Leaflet Live Precipitation",
+    "snippet": "The Rainviewer allows for live precipitation views in your leaflet webmap . Helpful links: Github Rainviewer plugin",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZwHEIkXXW2t3prlxUQQhY2_K8Wcdf9TLApA17S4M3Db5k9Lt_mnb8cI6ZGj7cb95Bj-eWZSUj3jqse-LJ4r3_b4OqGuCO2oBVru64oB06JlpMQ0xq51Yz9yefFmlCUsWY57LKzQY9bo&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "Weather maps 1.0",
+    "snippet": "OpenWeatherMap provides many kinds of weather maps including Precipitation, Clouds, Pressure, Temperature, Wind. You can connect them to mobile and web apps.",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYgHEIkXXrFbEjo3hpxycmIu1zEAJJb3I_6KPRWNdlq7qpKfBbSeilYicKjKPec8YGZOKRxfM3X70EYiSHqrP0sOKLyc0uFkcNqaPlSHo-7nAtlRqQpcRIkSRW5QwiYQFAH9A&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "weather-api · GitHub Topics",
+    "snippet": "How to use RainViewer API : simple HTML + JS code which render an animated weather radar overlay on the map. weather animation example leaflet weather-api ... Read more",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESbAHEIkXXQBfZpEQ2SffziQ9E-LLQabUMAYYiZpBGITr_Ap8fgtfcaTNul8BSiaJnx7b5GMx0c55nN5qWbQ_W06a638GojytWkh8ag91Y1qakzBlH4ZuLwa7alchChKzBtNbZdrgqoSftH2NOhg&gsessionid=A73gqxYPfR0EhhdsnWQkCbYZS0RuwXmOHGnuGI_GcC8Q5NeVuAaIaQ",
+    "name": "buche/leaflet-openweathermap: A JavaScript library for",
+    "snippet": "OpenWeatherMap (OWM) is a service providing weather related data, visualizing it using an OpenLayers based map . This is an independant Leaflet based script ... Read more",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "name": "earth-chat-service",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Earth Network Live chat realtime layer: socket.io presence + instant fanout (port 3003). The database stays the source of truth via /api/network/chat.",
+  "scripts": {
+    "dev": "bun --hot index.ts",
+    "start": "bun index.ts"
+  },
+  "dependencies": {
+    "socket.io": "^4.8.4"
+  }
+}

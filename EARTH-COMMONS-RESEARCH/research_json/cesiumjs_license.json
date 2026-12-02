@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://cesium.com/platform/cesiumjs",
+    "name": "CesiumJS",
+    "snippet": "CesiumJS is released under the Apache 2.0 license and is free for both commercial and non-commercial use. CesiumJS powers apps that reach millions of users.",
+    "host_name": "cesium.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://community.cesium.com/t/confused-about-the-license/33523",
+    "name": "Confused about the license - CesiumJS",
+    "snippet": "Jul 4, 2024 — CesiumJS itself is an Open Source library (Apache 2.0-licensed ) for rendering, focussed on geospatial data. You can use it, for free, without ... Read more",
+    "host_name": "community.cesium.com",
+    "rank": 1,
+    "date": "Jul 4, 2024",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/cesiumgs/cesium",
+    "name": "CesiumGS/cesium: An open-source JavaScript library for",
+    "snippet": "CesiumJS is a JavaScript library for creating 3D globes and 2D maps in a web browser without a plugin. License Apache 2.0. CesiumJS is free for both commercial ...",
+    "host_name": "github.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESgQEBxCJF1_FgbmafdQdQWWRdrPo21fjZgHABBaPlPQtChbxGSMmbkiSxmjilRbFLdbpBp6wzdPrU-FPXQs0_9UzTnfd8koOjyWWYoBee88uI1PwtTY75VsOzTRvNtMhMXv8Eao9rvZyyIb6ioFirQnLCsaeess2WfKnzqoEaaBgn1CM&gsessionid=G37oxduFseizOMcum_L__ueryHOBDjbcRJwB_OlcbwKIdHeFC_cd6Q",
+    "name": "CesiumJS: 10 Years of Open Source",
+    "snippet": "Jul 12, 2022 — In 2012, CesiumJS was released under the Apache 2.0 license . Today, CesiumJS is one of the most extensive JavaScript libraries developed, ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Jul 12, 2022",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://neon.com/pricing",
+    "name": "Neon Pricing: Free Plan With 100 Projects, Typical Spend",
+    "snippet": "Nov 4, 2026 — Neon's Free plan is $0 with no credit card: 100 projects, each with 100 CU-hours and 1 GB of storage. Paid plans are usage-based with no ...",
+    "host_name": "neon.com",
+    "rank": 0,
+    "date": "Nov 4, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZQHEIkXXS5R4pHIfTk5korGKTrRBI8ZhjH1PT9jZAN3UbbdTH8HSvy8ILI3aAgv1BYkKfEBtG1ike67ppfuYgMcgxHQ8P8O2kP8lRYnH4ScfCDPCH0t3GD44-GE9kh5BGBQHy_kB&gsessionid=PLSYRnIhKnK4rr0gO4ZmD1B4hKQEQm_g_g67KC_JXetnIXlwr9zPEQ",
+    "name": "Neon plans - Neon Docs",
+    "snippet": "Nov 12, 2026 — On the Free plan, there is no monthly cost . You get usage allowances for projects, branches, compute, storage, and more, for $0/month. Who it's ... Read more",
+    "host_name": "www.google.com",
+    "rank": 1,
+    "date": "Nov 12, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZQHEIkXX-7BB8E5nqSyD3vvVlIWNy3VayY7879M6b5_nnxehH9e1wqGPTAk5Pn7WOwH7XhAdmXGdo7HSGzh8-7tr_If6mfmiHZyd_HBnUwoQByeCkNZPEX7dS5IUgHDo6_TSd2BZ&gsessionid=PLSYRnIhKnK4rr0gO4ZmD1B4hKQEQm_g_g67KC_JXetnIXlwr9zPEQ",
+    "name": "[Infographic] Neon Free Tier – Pricing & Limits (2025)",
+    "snippet": "Neon provides a free tier with 0.5 GB per project – no credit card required, never expires, commercial use allowed. Serverless PostgreSQL with automatic ... Read more",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESowEBxCJF1234R6vaDyAr-He282xL5nB7xVqnOisVJcaVc3ypABLwBHUcq5Do6otIvBHRnRiqWgq-aD7eGwtZ1y_RzNMbNUcMwfdp9lzFIpxc2f5Uh55kjdsG_MhK9YaGP2g2n0NznJKazSjS-0lDsUBh5AC3we6k7sYatazlj-q_fiSEEAQNyAnBzhHI-Ya5zvyBCWTLUZJbF2P9YjajM9BNl-Cc&gsessionid=PLSYRnIhKnK4rr0gO4ZmD1B4hKQEQm_g_g67KC_JXetnIXlwr9zPEQ",
+    "name": "Is Neon PostgreSQL Free Tier reliable enough for a",
+    "snippet": "Neon's free plan will handle this. Free gives you 100 CU-hours per project per month , which is about 400 hours at the minimum 0.25 CU. A month ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESgAEBxCJF10QT6rDCUjURlAZ3V7fAgAdvq_EFNwfP1YcYvhrYsVosRkXUwBj4eOEq8PK9TuohJgdnIWTb_B-AjBFaOFOwTOFFUL_s7Qwih6OCgydZDhOrYbCnqYcWPjF18_nirXoZpkvnm9VR1lzM0H7B_XQW04F0wLApHeScgFWG_Q&gsessionid=PLSYRnIhKnK4rr0gO4ZmD1B4hKQEQm_g_g67KC_JXetnIXlwr9zPEQ",
+    "name": "Neon Pricing: The Honest Cost of Serverless Postgres",
+    "snippet": "Jun 25, 2026 — Serverless Postgres Neon can cost $3 a month, or $680 a month, The free tier : 100 CU-hours of compute and 1 GB of storage per project, on up to ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Jun 25, 2026",
+    "favicon": ""
+  }
+]

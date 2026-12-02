@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/sshuair/awesome-gis/blob/master/README.md",
+    "name": "awesome-gis/README.md at master",
+    "snippet": "Awesome GIS is a collection of geospatial related sources, including cartographic tools, geoanalysis tools, developer tools, data, conference & communities, ...",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/opengeos/GeoLibre",
+    "name": "opengeos/GeoLibre: A lightweight, cloud-native GIS",
+    "snippet": "2 days ago — A free and open-source, lightweight, cloud-native GIS platform for visualizing, exploring, and analyzing geospatial data. It runs everywhere you ... Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "Nov 20, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESeAHEIkXXaRPnmdVnTtxtSo5fSwqB87NkFVNL20xSCo6KaH5LH8TB2Inj8IH0JHDvnrfDAq7hjPy82AdCvYCA0D5qN7DLochxSKcIsYIy4yKr7k60DguudZFM-c1_fAojHgOE6U7OHHr4wtrFy8DNV5Fj0eZlsBqI3w&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "hydrologic-modeling",
+    "snippet": "Python for hydrology & watershed modeling automation — production-grade guides for DEM processing, flow routing, watershed delineation, and rainfall-runoff ... Read more",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESbAHEIkXX_le7amLFAqQuE_PePdbSchj8doG84pEHcAEMuJldSm1n7hzAz7vKoR8ygKCiDUN1vEI2lLJt_gWT22jd0kTpiFI1QkxB8tHh-kxRgIW7QEcliTPmUUqPELWqeo8PiOQo480TpeNjbw&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "watershed-delineation · GitHub Topics",
+    "snippet": "Python for hydrology & watershed modeling automation — production-grade guides for DEM processing, flow routing, watershed delineation, and rainfall-runoff ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESWgHEIkXXReynxsWAFK13be2FCXJhCJUoD8YeUpLDT6ynJ8dLRFyqNstAhOpli1vS_p8xI8jcLHI-fJWogoMoKR8UPhMEyBQwrtlH6bDzG_DNcExUcs_ZSUFPiA&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "gis · GitHub Topics",
+    "snippet": "Awesome GIS is a collection of geospatial related sources , including cartographic tools , geoanalysis tools , developer tools , data, conference & communities, ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESaAHEIkXXB1tR2V64Kw7JPgmsEg9gwpYyDqIvR-zwJuswZV-wudiFpGgksEyq8uyAokQOXN2pALR80bONi3hXcgKM6gmoyI4JnDJYhSfWDEDxk0gmSDCUwkwpt3xpiBJNdLJH_2eFE2cw&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "Meet RustGIS | A Fast, Free & Open-Source GIS Software",
+    "snippet": "✓ Free and open-source GIS software ✓ Desktop and browser-based GIS ✓ Supports Shapefile, GeoJSON, GeoTIFF, CSV, and other geospatial formats",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESkwEBxCJF1wVR3gfXrYk9ySUmMm3CFSZJso6WS5tU8vHtRK3vqV9PD4I7Mm6cQS1HMHi2dF7pQ4O03mB2BnGq6IXKQOqM-rc8f2GRS6uNhV4Adxd-nnI65dYqZukCeCskPi0uojy1RyFgxZFUur7BBmss17_cCKjo7uka0piCd2OX86sIOwFO8c9xsTtSKqRmPsVvDI4&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "Open Source GIS for Flood Simulation",
+    "snippet": "QGIS with EPA SWMM and RiverGIS are top open-source options for flood simulation, while Fastflood.org offers a browser-based model you can run in seconds. Read more",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESfQHEIkXX0sn8b8QoAHInSmfunpAxQfK-h7_ynSwR0-e7o_MsBM93-gujhKPmEHd-bzLxLXSOSiy_AtGrw_buXvi9bOdI9PTAbd9ryRyIgJdeotc8P8JCq-FNjpxlBkh5qC-fEtyudrWV_1FoyRFumP_MXpXB2e5NC2FOeVEV&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "GeoLibre: Free, Open-Source GIS for Web, Desktop, and Mobile",
+    "snippet": "GitHub - opengeos/GeoLibre: A lightweight, cloud- native GIS platform for visualizing, exploring, and analyzing geospatial data. It runs in the ...",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYAHEIkXXSOMTG-IXTHbe_mWqv75hxKPM6hAF37ahPux2lr6y8MY-iT65YYkliPNdpaqFWP0lSLa7eh76rXDhlKWIVWLTRjDp_TMaX5zIjl8C5a9BEdfm9-WCpMcfhd5lmQ&gsessionid=il8Ks62orWu2IrcGCTPX15wcReYH3lA3GuOTkARNFXq1XpxtkpWgug",
+    "name": "Site Map",
+    "snippet": "Hydrologic Terrain Analysis Using Web Based Tools ... An Open-Source Machine Learning Framework for GRACE based River Discharge Estimation and Applicability ... Read more",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,607 @@
+// /api/intel/place: prediction-grade briefing for one clicked point.
+// Composes every real source we already trust server-side, single request, cached.
+// Honesty rules: every section carries its source + timestamp, failures surface verbatim.
+import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/api-guard';
+import { getSharedCache, putSharedCache } from '@/lib/source-cache';
+import dns from 'node:dns';
+import net from 'node:net';
+
+export const dynamic = 'force-dynamic';
+export const runtime = 'nodejs';
+
+dns.setDefaultResultOrder('ipv4first');
+net.setDefaultAutoSelectFamily(false);
+
+const cache = new Map<string, { t: number; data: unknown }>();
+const CACHE_TTL = 10 * 60 * 1000;
+const CACHE_MAX = 120;
+
+function fetchWithTimeout(url: string, ms = 15000, init?: RequestInit) {
+  const c = new AbortController();
+  const timer = setTimeout(() => c.abort(), ms);
+  return fetch(url, { ...init, signal: c.signal, cache: 'no-store' } as RequestInit).finally(() => clearTimeout(timer));
+}
+
+function haversineKm(aLat: number, aLon: number, bLat: number, bLon: number) {
+  const R = 6371;
+  const dLat = ((bLat - aLat) * Math.PI) / 180;
+  const dLon = ((bLon - aLon) * Math.PI) / 180;
+  const la1 = (aLat * Math.PI) / 180;
+  const la2 = (bLat * Math.PI) / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// ---------- per-source fetchers ----------
+
+async function reverseGeocode(lat: number, lon: number) {
+  try {
+    const r = await fetchWithTimeout(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10&accept-language=en`,
+      12000,
+      { headers: { 'User-Agent': 'EarthCommons/1.0 (place-intel)' } }
+    );
+    if (!r.ok) throw new Error(`Nominatim HTTP ${r.status}`);
+    const j = await r.json();
+    const a = j.address ?? {};
+    return {
+      display: (j.display_name as string) ?? null,
+      city: a.city ?? a.town ?? a.village ?? a.municipality ?? a.county ?? null,
+      state: a.state ?? null,
+      country: a.country ?? null,
+      countryCode: (a.country_code as string)?.toUpperCase() ?? null,
+      source: 'OpenStreetMap Nominatim',
+    };
+  } catch (e) {
+    return { display: null, city: null, state: null, country: null, countryCode: null, source: `OpenStreetMap Nominatim error: ${(e as Error).message}` };
+  }
+}
+
+const WM_CODES: Record<number, string> = {
+  0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Rime fog',
+  51: 'Light drizzle', 53: 'Drizzle', 55: 'Dense drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain',
+  66: 'Freezing rain', 67: 'Freezing rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow',
+  80: 'Rain showers', 81: 'Rain showers', 82: 'Violent showers', 85: 'Snow showers', 95: 'Thunderstorm',
+  96: 'Thunderstorm + hail', 99: 'Thunderstorm + hail',
+};
+
+async function weatherNow(lat: number, lon: number) {
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    '&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m,pressure_msl' +
+    '&hourly=precipitation,precipitation_probability,temperature_2m' +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max' +
+    '&forecast_days=16&timezone=auto';
+  const r = await fetchWithTimeout(u, 10000);
+  if (!r.ok) throw new Error(`Open-Meteo HTTP ${r.status}`);
+  const j = await r.json();
+  const c = j.current ?? {};
+  const h = j.hourly ?? {};
+  const d = j.daily ?? {};
+  const next24h: { time: string; mm: number; prob: number | null }[] = [];
+  if (Array.isArray(h.time)) {
+    const nowIso = String(c.time ?? '');
+    const idx = h.time.findIndex((t: string) => t >= nowIso);
+    const start = idx < 0 ? 0 : idx;
+    for (let i = start; i < Math.min(start + 24, h.time.length); i++) {
+      next24h.push({ time: h.time[i], mm: h.precipitation?.[i] ?? 0, prob: h.precipitation_probability?.[i] ?? null });
+    }
+  }
+  const days: { date: string; code: number | null; label: string | null; tMax: number | null; tMin: number | null; precipMm: number | null; precipProb: number | null }[] = [];
+  if (Array.isArray(d.time)) {
+    for (let i = 0; i < d.time.length; i++) {
+      days.push({
+        date: d.time[i],
+        code: d.weather_code?.[i] ?? null,
+        label: WM_CODES[d.weather_code?.[i] as number] ?? null,
+        tMax: d.temperature_2m_max?.[i] ?? null,
+        tMin: d.temperature_2m_min?.[i] ?? null,
+        precipMm: d.precipitation_sum?.[i] ?? null,
+        precipProb: d.precipitation_probability_max?.[i] ?? null,
+      });
+    }
+  }
+  const rainHours24 = next24h.reduce((s, x) => s + (x.mm || 0), 0);
+  const rainDays7 = days.slice(0, 7).reduce((s, x) => s + (x.precipMm || 0), 0);
+  const rainDays16 = days.reduce((s, x) => s + (x.precipMm || 0), 0);
+  return {
+    current: {
+      time: c.time ?? null,
+      tempC: c.temperature_2m ?? null,
+      humidityPct: c.relative_humidity_2m ?? null,
+      precipMm: c.precipitation ?? null,
+      windKmh: c.wind_speed_10m ?? null,
+      pressureHpa: c.pressure_msl ?? null,
+      label: WM_CODES[c.weather_code as number] ?? null,
+    },
+    next24h, days, rainHours24, rainDays7, rainDays16,
+    timezone: j.timezone ?? null,
+    attribution: 'Open-Meteo (ECMWF/GFS blend), CC BY 4.0',
+  };
+}
+
+// Mini keyless ensemble: 3 Open-Meteo models, daily precipitation, spread + agreement.
+async function rainEnsembleMini(lat: number, lon: number) {
+  const models = [
+    { id: 'ecmwf_ifs025', label: 'ECMWF IFS 0.25' },
+    { id: 'gfs_seamless', label: 'NOAA GFS' },
+    { id: 'icon_seamless', label: 'DWD ICON' },
+  ];
+  const results = await Promise.allSettled(
+    models.map((m) =>
+      fetchWithTimeout(
+        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=precipitation_sum&forecast_days=16&timezone=auto&models=${m.id}`,
+        10000
+      ).then(async (r) => {
+        if (!r.ok) throw new Error(`Open-Meteo ${m.id} HTTP ${r.status}`);
+        return (await r.json()) as { daily?: { time?: string[]; precipitation_sum?: (number | null)[] } };
+      })
+    )
+  );
+  const times: string[] | null = results[0].status === 'fulfilled' ? (results[0].value.daily?.time ?? null) : null;
+  if (!times) {
+    return { models: [], meanDaily: [], note: 'Ensemble unavailable: ' + results.map((r) => (r.status === 'rejected' ? (r.reason as Error).message : 'ok')).join(' | '), attribution: 'Open-Meteo multi-model, CC BY 4.0' };
+  }
+  const series = results.map((r) => (r.status === 'fulfilled' ? (r.value.daily?.precipitation_sum ?? null) : null));
+  const meanDaily = times.map((date, i) => {
+    const vals = series.map((s) => (s && s[i] != null ? (s[i] as number) : null)).filter((v): v is number => v != null);
+    if (!vals.length) return { date, meanMm: null, spreadMm: null, agree: null as string | null };
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    const spread = Math.max(...vals) - Math.min(...vals);
+    const agree = vals.length >= 3 ? (spread <= 2 ? 'high' : spread <= 8 ? 'medium' : 'low') : vals.length === 2 ? (spread <= 4 ? 'medium' : 'low') : 'low';
+    return { date, meanMm: Math.round(mean * 10) / 10, spreadMm: Math.round(spread * 10) / 10, agree };
+  });
+  const okModels = models.filter((_, i) => series[i]);
+  return {
+    models: okModels.map((m) => ({ id: m.id, label: m.label })),
+    meanDaily,
+    note: `${okModels.length}/3 models responded. Wet-day agreement: high = spread <= 2 mm across models, medium <= 8 mm, low otherwise. Full 6-model ensemble (with keyed providers) in Earth Futures.`,
+    attribution: 'Open-Meteo multi-model, CC BY 4.0',
+  };
+}
+
+async function floodOutlook(lat: number, lon: number) {
+  const u = `https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}&daily=river_discharge,river_discharge_mean,river_discharge_max,river_discharge_min&forecast_days=30`;
+  const r = await fetchWithTimeout(u, 10000);
+  if (!r.ok) throw new Error(`GloFAS HTTP ${r.status}`);
+  const j = await r.json();
+  const d = j.daily ?? {};
+  if (!Array.isArray(d.time) || d.river_discharge == null || d.river_discharge.every((v: unknown) => v == null)) {
+    return { available: false as const, note: 'No GloFAS river reach covers this point (open sea, area without modeled river, or upstream gap).', attribution: 'GloFAS via Open-Meteo Flood API (ECMWF Copernicus), CC BY 4.0' };
+  }
+  const days: { date: string; discharge: number | null; histMean: number | null }[] = d.time.map((t: string, i: number) => ({
+    date: t,
+    discharge: d.river_discharge?.[i] ?? null,
+    histMean: d.river_discharge_mean?.[i] ?? null,
+  }));
+  const next5 = days.slice(0, 5);
+  const maxDischarge = Math.max(...next5.map((x) => x.discharge ?? 0));
+  const meanOfMeans = (() => {
+    const vals = next5.map((x) => x.histMean).filter((v): v is number => v != null);
+    return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  })();
+  let risk = 'normal';
+  let sentence = 'River discharge in the next 5 days is at or below the historical seasonal mean.';
+  if (meanOfMeans != null && maxDischarge > 0) {
+    const ratio = maxDischarge / meanOfMeans;
+    if (ratio >= 2.5) { risk = 'high'; sentence = `GloFAS shows peak discharge ${ratio.toFixed(1)}x the historical seasonal mean within 5 days: elevated flood signal.`; }
+    else if (ratio >= 1.5) { risk = 'elevated'; sentence = `GloFAS shows peak discharge ${ratio.toFixed(1)}x the historical seasonal mean within 5 days: worth watching.`; }
+    else if (ratio >= 1.15) { risk = 'above average'; sentence = `GloFAS shows discharge ${ratio.toFixed(1)}x the seasonal mean within 5 days: slightly above normal.`; }
+  }
+  const flagged = days.filter((x) => x.histMean != null && x.discharge != null && x.histMean > 0 && x.discharge > 1.3 * x.histMean).map((x) => x.date);
+  return { available: true as const, days, risk, sentence, flaggedDays: flagged, maxDischarge5d: maxDischarge, histMean5d: meanOfMeans, attribution: 'GloFAS via Open-Meteo Flood API (ECMWF Copernicus), CC BY 4.0' };
+}
+
+async function climateHistory(lat: number, lon: number) {
+  const u = `https://climate-api.open-meteo.com/v1/climate?latitude=${lat}&longitude=${lon}` +
+    '&start_date=1950-01-01&end_date=2050-12-31&models=MRI_AGCM3_2_S&daily=temperature_2m_mean,precipitation_sum';
+  const r = await fetchWithTimeout(u, 12000);
+  if (!r.ok) throw new Error(`CMIP6 HTTP ${r.status}`);
+  const j = await r.json();
+  const d = j.daily ?? {};
+  if (!Array.isArray(d.time)) throw new Error('CMIP6 empty series');
+  const bucket = (from: string, to: string) => {
+    let t = 0, p = 0, n = 0;
+    for (let i = 0; i < d.time.length; i++) {
+      const day = d.time[i];
+      if (day >= from && day <= to) {
+        if (d.temperature_2m_mean?.[i] != null) { t += d.temperature_2m_mean[i]; }
+        if (d.precipitation_sum?.[i] != null) { p += d.precipitation_sum[i]; }
+        if (d.temperature_2m_mean?.[i] != null || d.precipitation_sum?.[i] != null) n++;
+      }
+    }
+    return n ? { tempC: Math.round((t / n) * 10) / 10, precipMm: Math.round(p) } : null;
+  };
+  const baseline = bucket('1991-01-01', '2020-12-31');
+  const p2031 = bucket('2031-01-01', '2040-12-31');
+  const p2041 = bucket('2041-01-01', '2050-12-31');
+  const proj = [
+    p2031 && baseline ? { period: '2031-2040', dTempC: Math.round((p2031.tempC - baseline.tempC) * 10) / 10, dPrecipPct: Math.round(((p2031.precipMm - baseline.precipMm) / Math.max(baseline.precipMm, 1)) * 1000) / 10 } : null,
+    p2041 && baseline ? { period: '2041-2050', dTempC: Math.round((p2041.tempC - baseline.tempC) * 10) / 10, dPrecipPct: Math.round(((p2041.precipMm - baseline.precipMm) / Math.max(baseline.precipMm, 1)) * 1000) / 10 } : null,
+  ].filter(Boolean);
+  return {
+    baseline,
+    projections: proj,
+    modelNote: 'CMIP6 MRI-AGCM3-2-S daily model, 1991-2020 baseline vs mid-century windows, via Open-Meteo Climate API. Single-model downscaling: directional signal, not a local forecast.',
+    attribution: 'CMIP6 via Open-Meteo Climate API, CC BY 4.0',
+  };
+}
+
+async function elevationAt(lat: number, lon: number) {
+  const r = await fetchWithTimeout(`https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`, 10000);
+  if (!r.ok) throw new Error(`Elevation HTTP ${r.status}`);
+  const j = await r.json();
+  const e = j.elevation?.[0];
+  if (e == null) throw new Error('Elevation null at this point');
+  return { elevationM: e, method: 'Copernicus DEM GLO-30 (Open-Meteo elevation endpoint, nearest 30 m cell)', attribution: 'Copernicus DEM GLO-30, ESA, public use', voidNote: e < -999 ? 'ocean/void' : null };
+}
+
+interface HazardLite { id: string; kind: string; title: string; place?: string | null; lat: number; lon: number; distanceKm: number; magnitude?: number | null; alertLevel?: string | null; time?: string | null; url?: string | null }
+
+async function nearbyHazards(lat: number, lon: number, radiusKm: number) {
+  const out: { quakes: HazardLite[]; gdacs: HazardLite[]; errors: string[] } = { quakes: [], gdacs: [], errors: [] };
+  const jobs = await Promise.allSettled([
+    fetchWithTimeout('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson', 9000).then((r) => r.json()),
+    ...(['VO', 'TC', 'FL', 'WF', 'DR'] as const).map((k) =>
+      fetchWithTimeout(`https://www.gdacs.org/gdacsapi/api/events/geteventlist/MAP?eventtype=${k}`, 9000).then((r) => r.json())
+    ),
+  ]);
+  const usgs = jobs[0];
+  if (usgs.status === 'fulfilled' && Array.isArray(usgs.value?.features)) {
+    for (const f of usgs.value.features) {
+      const lo = f?.geometry?.coordinates?.[0]; const la = f?.geometry?.coordinates?.[1];
+      if (typeof la !== 'number' || typeof lo !== 'number') continue;
+      const dist = haversineKm(lat, lon, la, lo);
+      if (dist <= radiusKm) {
+        out.quakes.push({
+          id: String(f.id ?? f.properties?.code ?? ''), kind: 'earthquake',
+          title: String(f.properties?.place ?? 'Earthquake'), place: f.properties?.place ?? null,
+          lat: la, lon: lo, distanceKm: Math.round(dist), magnitude: f.properties?.mag ?? null,
+          time: f.properties?.time != null ? new Date(f.properties.time).toISOString() : null,
+          url: f.properties?.url ?? null,
+        });
+      }
+    }
+    out.quakes.sort((a, b) => (b.magnitude ?? 0) - (a.magnitude ?? 0));
+    out.quakes = out.quakes.slice(0, 6);
+  } else if (usgs.status === 'rejected') {
+    out.errors.push(`USGS: ${(usgs.reason as Error).message}`);
+  }
+  const kinds = ['volcano', 'cyclone', 'flood', 'wildfire', 'drought'];
+  for (let i = 1; i < jobs.length; i++) {
+    const j = jobs[i];
+    if (j.status === 'rejected') { out.errors.push(`GDACS: ${(j.reason as Error).message}`); continue; }
+    const feats = j.value?.features ?? [];
+    for (const f of feats) {
+      let la: number | null = null, lo: number | null = null;
+      if (f?.geometry?.type === 'Point') { lo = f.geometry.coordinates?.[0]; la = f.geometry.coordinates?.[1]; }
+      else if (Array.isArray(f?.geometry?.coordinates?.[0])) {
+        const ring = (f.geometry.coordinates[0] as number[][]) ?? [];
+        if (ring.length) {
+          lo = ring.reduce((s, c) => s + c[0], 0) / ring.length;
+          la = ring.reduce((s, c) => s + c[1], 0) / ring.length;
+        }
+      }
+      if (typeof la !== 'number' || typeof lo !== 'number') continue;
+      const dist = haversineKm(lat, lon, la, lo);
+      if (dist <= radiusKm) {
+        out.gdacs.push({
+          id: String(f.properties?.eventid ?? f.id ?? ''), kind: kinds[i - 1],
+          title: String(f.properties?.eventname ?? f.properties?.name ?? kinds[i - 1]),
+          place: f.properties?.country ?? null, lat: la, lon: lo, distanceKm: Math.round(dist),
+          alertLevel: f.properties?.alertlevel ?? null, time: f.properties?.fromdate ?? null,
+          url: f.properties?.url?.replace(' ', '') ?? null,
+        });
+      }
+    }
+  }
+  out.gdacs.sort((a, b) => a.distanceKm - b.distanceKm);
+  out.gdacs = out.gdacs.slice(0, 8);
+  return out;
+}
+
+// Global mirrors serve the whole planet. Regional mirrors (osm.ch, osm.jp)
+// serve country extracts ONLY: a Swiss-mirror answer for a London query is a
+// legitimate 200 with zero elements, so regional mirrors must never win a
+// race for a point outside their region (this exact bug shipped once: the
+// census claimed central London was empty because osm.ch won the race).
+const OVERPASS_GLOBAL = ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const OVERPASS_REGIONS: { ep: string; latN: number; latS: number; lonW: number; lonE: number }[] = [
+ { ep: 'https://overpass.osm.ch/api/interpreter', latS: 45.7, latN: 48.0, lonW: 5.8, lonE: 10.6 },
+ { ep: 'https://overpass.osm.jp/api/interpreter', latS: 23.0, latN: 46.5, lonW: 121.0, lonE: 147.0 },
+];
+
+function regionEndpointFor(lat: number, lon: number): string | null {
+ for (const r of OVERPASS_REGIONS) {
+  if (lat >= r.latS && lat <= r.latN && lon >= r.lonW && lon <= r.lonE) return r.ep;
+ }
+ return null;
+}
+
+/** Race the given Overpass mirrors with staggered starts; first healthy JSON wins. */
+async function raceOverpass(q: string, endpoints: string[]): Promise<{ ep: string; elements: unknown[]; remark?: string; loserErrors: string[] }> {
+ const attempts = endpoints.map(async (ep, i) => {
+  if (i > 0) await new Promise((res) => setTimeout(res, i * 400));
+  const r = await fetchWithTimeout(ep, 15000, {
+   method: 'POST',
+   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+   body: 'data=' + encodeURIComponent(q),
+  });
+  if (!r.ok) throw new Error(`${ep} HTTP ${r.status}`);
+  const j = await r.json();
+  return { ep, elements: (j.elements ?? []) as unknown[], remark: (j.remark as string) ?? undefined };
+ });
+ const epErrors: string[] = [];
+ const guarded = attempts.map((p) => p.catch((e) => { epErrors.push((e as Error).message); return null; }));
+ for (const g of guarded) {
+  const v = await g;
+  if (v) return { ...v, loserErrors: epErrors };
+ }
+ throw new Error(epErrors.length ? epErrors.join(' | ') : 'all Overpass endpoints unreachable');
+}
+
+/** Race global mirrors first, then the point's regional mirror if one covers it. */
+async function raceOverpassForPoint(q: string, lat: number, lon: number): Promise<{ ep: string; elements: unknown[]; remark?: string; loserErrors: string[] }> {
+ try {
+  return await raceOverpass(q, OVERPASS_GLOBAL);
+ } catch (globalErr) {
+  const regional = regionEndpointFor(lat, lon);
+  if (!regional) throw globalErr;
+  return await raceOverpass(q, [regional]);
+ }
+}
+
+interface OsmFeatureRow {
+ group: string
+ kind: string
+ name: string
+ distanceKm: number
+ lat: number
+ lon: number
+}
+
+interface OsmFeaturesResult {
+ radiusKm: number
+ counts: Record<string, number>
+ groups: Record<string, OsmFeatureRow[]>
+ total: number
+ truncated: boolean
+ source: string
+ error?: string
+ softNote?: string
+}
+
+/**
+ * General "what is mapped here" census: one small-radius Overpass query over
+ * the feature keys that actually serve the industry verticals (amenities,
+ * tourism, historic, infrastructure, power, rail stops, airfields, buildings).
+ * Radius is deliberately small (1 km) so city-center queries stay cheap; the
+ * cap is honest (truncated flag) rather than silently cut.
+ */
+async function osmFeaturesContext(lat: number, lon: number): Promise<OsmFeaturesResult> {
+ const radiusKm = 1;
+ const d = radiusKm / 111;
+ const bbox = `${(lat - d).toFixed(5)},${(lon - d).toFixed(5)},${(lat + d).toFixed(5)},${(lon + d).toFixed(5)}`;
+ // Two deliberately light queries instead of one heavy one: free Overpass
+ // mirrors reject big buildings-in-bbox scans with busy timeouts, so the
+ // building count comes from `out count` (aggregated server-side, near-free)
+ // and the named-feature census stays nodes-only.
+ const nodeQ =
+  `[out:json][timeout:25];(` +
+  `node["amenity"](${bbox});` +
+  `node["tourism"](${bbox});` +
+  `node["historic"](${bbox});` +
+  `node["man_made"~"^(mast|communications_tower|water_tower|storage_tank|petroleum_well|monitoring_station|pipeline)$"](${bbox});` +
+  `node["power"~"^(plant|substation|generator|tower|pole)$"](${bbox});` +
+  `node["railway"~"^(station|halt|tram_stop)$"](${bbox});` +
+  `node["aeroway"~"^(aerodrome|helipad|airport)$"](${bbox});` +
+  `);out center 250;`;
+ const buildingQ = `[out:json][timeout:25];way["building"](${bbox});out count;`;
+ try {
+  const [nodes, buildings] = await Promise.all([
+   raceOverpassForPoint(nodeQ, lat, lon),
+   raceOverpassForPoint(buildingQ, lat, lon).catch((e: Error) => ({ ep: 'overpass', elements: [] as unknown[], remark: e.message })),
+  ]);
+  const GROUPS: Record<string, string[]> = {
+   amenity: ['amenity'],
+   tourism: ['tourism'],
+   historic: ['historic'],
+   manMade: ['man_made'],
+   power: ['power'],
+   railStops: ['railway'],
+   airfields: ['aeroway'],
+  };
+  const counts: Record<string, number> = { amenity: 0, tourism: 0, historic: 0, manMade: 0, power: 0, railStops: 0, airfields: 0, buildings: 0 };
+  const groups: Record<string, OsmFeatureRow[]> = { amenity: [], tourism: [], historic: [], manMade: [], power: [], railStops: [], airfields: [], buildings: [] };
+  let total = 0;
+  let truncated = false;
+  if (nodes.remark && nodes.elements.length === 0) throw new Error(String(nodes.remark).replace('runtime error: ', ''));
+  for (const raw of nodes.elements) {
+   const el = raw as { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> };
+   const tags = el.tags ?? {};
+   let group: string | null = null;
+   let kind = '';
+   for (const [g, keys] of Object.entries(GROUPS)) {
+    for (const k of keys) {
+     if (tags[k] != null) { group = g; kind = tags[k]; break; }
+    }
+    if (group) break;
+   }
+   if (!group) continue;
+   const la = el.lat ?? el.center?.lat;
+   const lo = el.lon ?? el.center?.lon;
+   if (typeof la !== 'number' || typeof lo !== 'number') continue;
+   total += 1;
+   counts[group] += 1;
+   if (groups[group].length < 6) {
+    groups[group].push({
+     group,
+     kind,
+     name: tags['name:en'] ?? tags.name ?? '',
+     distanceKm: Math.round(haversineKm(lat, lon, la, lo) * 100) / 100,
+     lat: la, lon: lo,
+    });
+   }
+  }
+  if (nodes.elements.length >= 250) truncated = true;
+  // building count element: { type: 'count', tags: { ways: N, nodes: N, ... } }
+  const cntEl = buildings.elements.find((raw) => (raw as { type?: string }).type === 'count') as { tags?: Record<string, string> } | undefined;
+  counts.buildings = cntEl?.tags?.ways ? Number(cntEl.tags.ways) : 0;
+  if (counts.buildings > 0) total += counts.buildings;
+  const softNote = total === 0 && nodes.loserErrors.length > 0
+   ? `The winning mirror answered empty but ${nodes.loserErrors.length} other mirror(s) failed this run, so the empty result is not fully corroborated: ${nodes.loserErrors.join(' | ')}`
+   : undefined;
+  return { radiusKm, counts, groups, total, truncated, source: nodes.ep, softNote };
+ } catch (e) {
+  console.error('[osmFeatures] failed:', (e as Error).message);
+  // Honest verbatim failure: the panel renders the error line, other sections unaffected.
+  return { radiusKm, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: (e as Error).message };
+ }
+}
+
+async function volcanoContext(lat: number, lon: number, radiusKm = 50) {
+  // OSM Overpass: real volcano nodes near the point (natural=volcano). GDACS VO alerts come via nearbyHazards.
+  const d = radiusKm / 111;
+  const q = `[out:json][timeout:20];(node["natural"="volcano"](${(lat - d).toFixed(4)},${(lon - d).toFixed(4)},${(lat + d).toFixed(4)},${(lon + d).toFixed(4)});way["natural"="volcano"](${(lat - d).toFixed(4)},${(lon - d).toFixed(4)},${(lat + d).toFixed(4)},${(lon + d).toFixed(4)}););out center;`;
+  // Point-aware mirror race (global mirrors first, regional only when the
+  // point sits inside their extract) with staggered starts so parallel
+  // identical queries do not trip mirror rate limits (429 / 406).
+  const { ep: winnerEp, elements: volcanoElements } = await raceOverpassForPoint(q, lat, lon);
+  const items = (volcanoElements as { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> }[]).map((el) => {
+      const la = el.lat ?? el.center?.lat; const lo = el.lon ?? el.center?.lon;
+      return {
+        name: el.tags?.['name:en'] ?? el.tags?.name ?? 'Unnamed volcano',
+        lat: la, lon: lo,
+        elevationM: el.tags?.ele ? Number(el.tags.ele) : null,
+        distanceKm: typeof la === 'number' && typeof lo === 'number' ? Math.round(haversineKm(lat, lon, la, lo)) : null,
+        wikidata: el.tags?.wikidata ?? null,
+        note: el.tags?.['volcano:status'] ?? null,
+      };
+    }).filter((v: { distanceKm: number | null }) => v.distanceKm != null);
+  return {
+    found: items.length > 0,
+    volcanoes: items,
+    source: winnerEp,
+    predictabilityNote: 'Volcano eruption timing cannot be reliably predicted by anyone, including USGS and Smithsonian GVP. What exists: continuous monitoring (seismicity, deformation, gas), alert levels, and short-term unrest warnings. Check the Smithsonian GVP and the local observatory for the authoritative alert status of any volcano listed here.',
+    sources: ['OpenStreetMap via Overpass API (ODbL)', 'GDACS VO alerts (nearby hazards section)', 'Smithsonian GVP: volcano.si.edu (reference)'],
+  };
+}
+
+async function localNews(placeName: string | null) {
+  if (!placeName) return { items: [], window: null, error: null, attribution: 'GDELT 2.0 DOC API' };
+  const base = 'https://api.gdeltproject.org/api/v2/doc/doc?query=';
+  const q = encodeURIComponent(`"${placeName}" sourcelang:english`);
+  // Freshness windows run in PARALLEL (3 requests once per panel, 10-min cache):
+  // freshest window with items wins. Serial rungs used to add up to ~30 s when
+  // GDELT is slow, stalling the whole panel behind it.
+  const windows = [
+    { ts: 'timespan=24h', label: '24h' },
+    { ts: 'timespan=72h', label: '72h' },
+    { ts: 'timespan=7d', label: '7d' },
+  ];
+  const results = await Promise.allSettled(
+    windows.map((w) =>
+      fetchWithTimeout(`${base}${q}&mode=ArtList&maxrecords=12&format=json&sort=DateDesc&${w.ts}`, 15000).then(async (r) => {
+        if (r.status === 429) throw new Error('GDELT HTTP 429 (IP throttle, try again shortly)');
+        if (!r.ok) throw new Error(`GDELT HTTP ${r.status}`);
+        const j = await r.json();
+        return (j.articles ?? []).map((a: { title: string; url: string; domain?: string; sourcecountry?: string; seendate?: string }) => ({
+          title: a.title, url: a.url, domain: a.domain, sourceCountry: a.sourcecountry, date: a.seendate,
+        }));
+      })
+    )
+  );
+  let items: { title: string; url: string; domain?: string; sourceCountry?: string; date?: string }[] = [];
+  let usedWindow = '';
+  const errs: string[] = [];
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i];
+    if (r.status === 'fulfilled') {
+      if (r.value.length && !items.length) { items = r.value; usedWindow = windows[i].label; }
+    } else {
+      errs.push(`${windows[i].label}: ${(r.reason as Error).message}`);
+    }
+  }
+  const error = errs.length && !items.length ? errs.join(' | ') : errs.length ? `fallback windows failed: ${errs.join(' | ')}` : null;
+  return { items, window: usedWindow || null, error, attribution: `GDELT 2.0 DOC API, CC BY 4.0 (place: ${placeName})` };
+}
+
+// ---------- route ----------
+
+export async function GET(req: NextRequest) {
+  const sp = req.nextUrl.searchParams;
+  const lat = parseFloat(sp.get('lat') ?? '');
+  const lon = parseFloat(sp.get('lon') ?? '');
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+    return NextResponse.json({ error: 'lat and lon required, valid ranges -90..90 and -180..180' }, { status: 400 });
+  }
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  const rl = rateLimit(`intel-place:${ip}`, 40, 60000);
+  if (!rl.ok) return NextResponse.json({ error: 'rate limit exceeded, retry shortly' }, { status: 429 });
+
+  const radiusKm = Math.min(Math.max(parseFloat(sp.get('radiusKm') ?? '300'), 50), 1000);
+  // L1 per-instance memory cache (10-min freshness, unchanged); L2 shared
+  // SourceCache table visible to every serverless instance, so identical
+  // cells do not re-fire the 9-source composition wave and Overpass stops
+  // eating 429s from repeated clicks. Key includes radiusKm so a different
+  // radius can never be answered with another radius' payload.
+  const gridLat = (Math.round(lat * 4) / 4).toFixed(2);
+  const gridLon = (Math.round(lon * 4) / 4).toFixed(2);
+  const key = `intel:v2:${gridLat}:${gridLon}:${radiusKm}`;
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.t < CACHE_TTL) {
+    return NextResponse.json({ ...(hit.data as Record<string, unknown>), cached: true });
+  }
+  if (cache.size > CACHE_MAX) cache.clear();
+  const shared = await getSharedCache<Record<string, unknown>>(key);
+  if (shared) {
+    cache.set(key, { t: Date.now(), data: shared.data });
+    return NextResponse.json({ ...shared.data, cached: true });
+  }
+
+  // Reverse geocode first (fast), so localNews can join the SAME parallel wave as everything else.
+  // Previously volcano + news ran as a second sequential wave: worst case doubled the panel load time.
+  const rev = await Promise.allSettled([reverseGeocode(lat, lon)]);
+  const revData = rev[0].status === 'fulfilled' ? rev[0].value : null;
+  const placeName = revData?.city ?? revData?.state ?? revData?.country ?? null;
+
+  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures] = await Promise.allSettled([
+    weatherNow(lat, lon),
+    rainEnsembleMini(lat, lon),
+    floodOutlook(lat, lon),
+    climateHistory(lat, lon),
+    elevationAt(lat, lon),
+    nearbyHazards(lat, lon, radiusKm),
+    volcanoContext(lat, lon),
+    localNews(placeName),
+    osmFeaturesContext(lat, lon),
+  ]);
+
+  const errors: Record<string, string> = {};
+  if (rev[0].status === 'rejected') errors.reverse = (rev[0].reason as Error).message;
+  if (weather.status === 'rejected') errors.weather = (weather.reason as Error).message;
+  if (ensemble.status === 'rejected') errors.ensemble = (ensemble.reason as Error).message;
+  if (flood.status === 'rejected') errors.flood = (flood.reason as Error).message;
+  if (climate.status === 'rejected') errors.climate = (climate.reason as Error).message;
+  if (elev.status === 'rejected') errors.elevation = (elev.reason as Error).message;
+
+  const data = {
+    lat, lon, radiusKm,
+    place: revData,
+    elevation: elev.status === 'fulfilled' ? elev.value : null,
+    weather: weather.status === 'fulfilled' ? weather.value : null,
+    rainEnsemble: ensemble.status === 'fulfilled' ? ensemble.value : null,
+    flood: flood.status === 'fulfilled' ? flood.value : null,
+    climate: climate.status === 'fulfilled' ? climate.value : null,
+    hazards: hazards.status === 'fulfilled' ? hazards.value : { quakes: [], gdacs: [], errors: [(hazards.reason as Error).message] },
+    volcano: volcano.status === 'fulfilled' ? volcano.value : { found: false, volcanoes: [], predictabilityNote: '', sources: [], error: volcano.status === 'rejected' ? (volcano.reason as Error).message : null },
+    news: news.status === 'fulfilled' ? news.value : { items: [], window: null, error: (news.reason as Error).message, attribution: 'GDELT 2.0 DOC API' },
+    osmFeatures: osmFeatures.status === 'fulfilled' ? osmFeatures.value : { radiusKm: 2, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: osmFeatures.status === 'rejected' ? (osmFeatures.reason as Error).message : null },
+    errors,
+    fetchedAt: Date.now(),
+  };
+
+  cache.set(key, { t: Date.now(), data });
+  await putSharedCache(key, data, CACHE_TTL);
+  return NextResponse.json(data);
+}

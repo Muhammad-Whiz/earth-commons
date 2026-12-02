@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/keplergl/kepler.gl",
+    "name": "Kepler.gl is a powerful open source geospatial analysis",
+    "snippet": "Built on top of MapLibre GL and deck.gl, kepler.gl can render millions of points representing thousands of trips and perform spatial aggregations on the fly. Read more",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/opengeos/GeoLibre",
+    "name": "opengeos/GeoLibre: A lightweight, cloud-native GIS",
+    "snippet": "2 days ago — GeoLibre is built on the free and open - source geospatial and web communities — including MapLibre GL JS, deck . gl , DuckDB-WASM Spatial, Turf. Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "Nov 20, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESTQHEIkXXr4moe1zgoxAeE8kNclaxqr01_VQAivXySb_B3SbHnVR8M-RA1sOBd1sgouC2lA7hGMb7Oz1wOWdcqAPL3ISLqyNHamT3TxbH&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "Home | deck.gl",
+    "snippet": "While deck . gl works standalone without a base map, it plays nicely with your favorite base map libraries such as Google Maps, Mapbox, ArcGIS , MapLibre , and more ... Read more",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESaQHEIkXXhcQUbwhyZMJ2tle_GCAjvJyhddD0owwIyI6fJZXKhLEJiqPU0ZCcKTk1-Igug0wSFd55JD7eaHBIQPio6yzI3a6xoSYMpVuX1h3UGV3AoscsjkdfFJpNfFykBXU3mHOSpvcJ9w&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "A collection of awesome things that use or support MapLibre!",
+    "snippet": "✓ MapLibre GL JS - A map SDK for rendering maps on the Web. ✓ MapLibre Native - A maps SDK for rendering maps on devices, in apps, and on the server. Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESUgHEIkXXgIzHGBgUaXGuBjcpQ6o_I_6969XKouZ-Jei8dubRP4aRLWGNTo6Yyrm_ZyhHd8h50cnXes1QeX81LoAd7rqaz68EOibH_rd8Xvo7jFc&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "MapLibre GL JS",
+    "snippet": "The MapLibre Organization is an umbrella for open-source mapping libraries. MapLibre GL JS . Open-source TypeScript library for publishing maps on your website. Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESaAHEIkXXlMOnmx05QtvkSHycBZO_iaCw4ZjBCjROrzYzE0ZeoMMK1sk8_kAm_ISzs2i6UISfCtzVjTI2zFJBDkvLwiTq31pkZFwt7CKOyXSo0PwVq1W6c0nXaQI7-Gr0Ly3FUlvm_eOA&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "MapLibre and Deck gl",
+    "snippet": "To learn more about critical open source JavaScript projects like ... MapLibre and Deck gl . @OpenJSFoundation 28 likes 1.9K views 2y ago.",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESeAHEIkXXOaogJ6f1zemMgCeyrQms0AWbg_DkELT8pXzh_OybeONMjlnXTtr99P8JdAMWXxk264AduhY9p9tBcUmQndiQ6RaXZTg3XKUmWg_8LhS8gvOpPzjyam6BbbpjrmTtisjuWZfXoG_RuiV2U48LY0f1Lz32Yg&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "3D Tiles #3378 - maplibre-gl-js",
+    "snippet": "Already now, you can integrate single glTF models in MapLibre GL JS with Three.JS or deck . gl . But that is just single 3D objects with a fixed level of detail, a ... Read more",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESjQEBxCJF11jvDIfX8oI5I6EX31o2q4EddkniWTMwPHoyeH7bG90txVkIOOh4ghbsN7EBBUsdCv4CJgTdqvr7DwPy0aUmWlhEcTgVRWXBpV2sf_hNwdJsj_ioy_p9rKiSQe4AKqZVX2GWTAC1Cc_hZz8Knakk_9KdnjXavMN4YXp_vS-PGhRXNkteM1rJyRI&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "Deck.gl, Geoserver, postgres & postgis : r/gis",
+    "snippet": "ArcGIS Enterprise vs Geoserver vs QGIS Server · GeoLibre : A Free, Open-Source Cloud-Native GIS That Runs Anywhere (Browser, Desktop & Jupyter). Read more",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESmwEBxCJF1_Kp0qQQWWtBhhvXFEeUv12noNpCuPH4MfU_TdzdOWQ7sMlzdq-f5YPd_3S_R--cR4ANSkNqx8U1mBs2IXSecLHEw0TKZpcm2d3-4gdRmuRv484u-ykrhFmE9h76oZOrsKKDrKwwWQYM4gFP2gmzfIkdBf4ulNE-pFqQgE47C6BV15_8m_QjpXrAwfbt3UOS6IvQjowiWw&gsessionid=2IFSRptqI8qnNj0Gg_CYs1bcuwZauvEYIlYXtfC6DdyO6UWwgm3JcA",
+    "name": "kepler.gl - docs - user-guides - c-types-of-layers",
+    "snippet": "Kepler.gl is a powerful open source geospatial analysis tool for large-scale data sets. - kepler.gl/docs/user-guides/c-types-of-layers/README.md at master ...",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

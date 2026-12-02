@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://qfield.org",
+    "name": "QField - Efficient field work built for QGIS",
+    "snippet": "Open-source QField is released under the GNU Public License (GPL) version 2 or later . Developing QField under this license means that you can inspect and ...",
+    "host_name": "qfield.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://qfield.org/pricing",
+    "name": "QField is free. Here's how it stays that way.",
+    "snippet": "QField is released under the GNU Public License (GPL) version 2 or later . Developing QField under this license means that you can inspect and modify the source ... Read more",
+    "host_name": "qfield.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://qfield.org/landing/newsletter",
+    "name": "Subscribe to our newsletter",
+    "snippet": "Open-source QField is released under the GNU Public License (GPL) version 2 or later . Developing QField under this license means that you can inspect and ...",
+    "host_name": "qfield.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESUgHEIkXXfRuDPhZg8VQ-Ks9w77iEkS6jDkFepb-_oexS_qsBdEE2qDcAPt80_t1fQFsyQJ-xtpo_WieDA8KUkBFrEMf-AkG-K5xsx591tZA8qlU&gsessionid=u3XyqKnXpfCPtsbvDmsZ-jAf7HimY-VBdHv9blgqhcwzNQL16fpYIw",
+    "name": "QFieldCloud - Seamless fieldwork for QGIS",
+    "snippet": "Open-source QField is released under the GNU Public License (GPL) Version 2 or above . complete QGIS-based field data collection … for open-source software",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESnQEBxCJF17Ahe0FN6Xz8-i2CSzes_gxUSFGdfFO9lZ_oSGWtcjvUFymRiro54a4f2jtERWfWgN1_yLk0te9uS5K5CJyd0IzID8ORSMwga4i57eP944l7WXn_4C8hS2dyV8DoFYe7hvoLpdelyFcdY4D6fRrJS6dJBXBpFgBvYC37q8QKfBL7jNH8GB1FHiM-iRfsdT9sOr61SomHP8pH&gsessionid=u3XyqKnXpfCPtsbvDmsZ-jAf7HimY-VBdHv9blgqhcwzNQL16fpYIw",
+    "name": "Is there an open source app for tablets that can collect data",
+    "snippet": "In the ArcGis world, there is (was) ArcCollector that can collect data in the field that syncs to your ArcGis server in real time, permitting that ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

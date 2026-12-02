@@ -1,0 +1,41 @@
+# Task 4-c — Earth Watch live predictions (forecast / flood / climate) — work record
+
+Agent: 4-c prediction coder
+Date: 2026-11-21
+
+## Files created
+1. `src/app/api/watch/forecast/route.ts` (195 lines) — GET `?lat&lon` (zod, 30 req/min rate limit). Open-Meteo forecast API, 16-day daily (precipitation_sum, precipitation_probability_max, tmax/tmin, weather_code) + hourly precipitation/probability → `{ daily[16], next12h[12] (aligned to current local hour), timezone, fetchedAt, attribution: 'Open-Meteo (ECMWF/GFS blend)' }`. Null model values passed through as honest `null`s (precipProb/tMax/tMin). Cache 15 min keyed by 0.5°-grid coords; 10 s timeout; on failure HTTP 502 `{ error: <verbatim Open-Meteo reason | timeout | HTTP status> }` — same shape/conventions as the rain route.
+2. `src/app/api/watch/flood/route.ts` (184 lines) — GET `?lat&lon` (zod). Open-Meteo Flood API (Copernicus GloFAS downstream), 30-day river_discharge + ensemble mean/max/min → `{ daily[30], flaggedDays (indexes where discharge > 1.3 × that day's ensemble mean, computed server-side, only where both finite), riverNote: 'GloFAS river discharge ensemble forecast — screening tool only, NOT an official flood warning', attribution: 'Copernicus GloFAS via Open-Meteo Flood API', fetchedAt }`. All-null discharge → `{ noRiverData: true, daily: [], flaggedDays: [], riverNote, attribution, fetchedAt }` (cached honestly, no pretending). Cache 30 min, 12 s timeout, verbatim `reason` errors.
+3. `src/app/api/watch/climate/route.ts` (233 lines) — GET `?lat&lon` (zod). Open-Meteo Climate API (CMIP6 HighResMIP, model `MRI_AGCM3_2_S`, daily `temperature_2m_mean` + `precipitation_sum`, 1950-01-01 → 2050-12-31). Server downsamples ~850 KB / 36,890 daily rows → `{ series: 101 yearly points (tempC = mean of daily means, precipMm = annual total), baseline 1991–2020, proj 2031–2040 & 2041–2050 with dTempC / dPrecipPct, modelNote, attribution, fetchedAt }` — client receives ~4 KB. Cache 24 h, 30 s timeout (heavy payload), verbatim errors. Honest gap handling: years with no data stay out of the series; periods with no data → null deltas.
+
+## Files edited
+4. `src/components/earth/earth-watch-types.ts` (121 → 203 lines) — added `ForecastDay`, `ForecastHour`, `ForecastResponse`, `FloodDay`, `FloodResponse`, `ClimateYearPoint`, `ClimateProjection`, `ClimateResponse` (nulls = honest model gaps; `error?: string` = verbatim upstream error). Zero changes to existing types.
+5. `src/components/earth/earth-watch-view.tsx` (1010 → 1611 lines) — all 6 existing tabs and every feature preserved verbatim; TabsList grid-cols-3 → grid-cols-4 (2 rows of 4) with new `Flood` + `Climate` triggers inserted between Rain and News. Additions:
+   - Rain tab: '16-day outlook' section — 16 slim emerald bars (height ∝ precipMm; zero-mm days get faint bars), under each bar rain-chance % and tmin/tmax text, per-bar hover title with date+mm+prob+temps+WMO weather text; 'Next 12 hours' hourly strip (12 bars + hover titles); honest label 'Model forecast — updates continuously'; its own amber verbatim-error Alert; forecast fetched alongside rain (same coords, `/api/watch/forecast`).
+   - Flood tab: CoordControls (map-center auto-fetch on first tab open + 'Use current map view' button + manual lat/lon inputs with validation fallback); 30-day div-bar chart (bar = discharge, light emerald column = ensemble min–max band, amber = flagged); legend chips; flagged-day list with 'above typical' badges (or honest 'nothing flagged' line); riverNote in amber Alert; attribution line.
+   - Climate tab: window Select (1950–2050 full / 1950–1990 / 1991–2020 baseline era / 2021–2050) slicing the yearly series; amber SVG temperature sparkline (futures-view line idiom) + emerald SVG precip bars (histogram idiom, `<title>` hover per year); 1991–2020 baseline card; per-period delta cards ('+X °C' amber / '+Y%' emerald vs baseline); modelNote amber Alert; attribution.
+   - Refresh button now also refetches flood/climate when sampled; footer attribution extended with GloFAS · CMIP6.
+   - New module helpers (no new components dir): `CoordControls`, `FloodChart`, `ClimateTempSpark`, `ClimatePrecipBars`. No chart lib — pure divs/SVG per repo idiom.
+
+## Working upstream URLs (all keyless, verified with curl)
+- Forecast: `https://api.open-meteo.com/v1/forecast?latitude=..&longitude=..&daily=precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min,weather_code&hourly=precipitation,precipitation_probability&forecast_days=16&timezone=auto` (as specced — worked first try).
+- Flood: `https://flood-api.open-meteo.com/v1/flood?latitude=..&longitude=..&daily=river_discharge,river_discharge_mean,river_discharge_max,river_discharge_min&forecast_days=30` (as specced).
+- Climate: **deviation required**. The specced URL (models=`MRI_AGCM4_2_0`, `monthly=`) does NOT work against the live API: `MRI_AGCM4_2_0` → 400 `Invalid value: Cannot initialize MultiDomains from invalid String value MRI_AGCM4_2_0`; and `monthly=` aggregation is not served by this API version (`monthly=precipitation_sum` → 400 invalid ForecastVariableMonthly; `monthly=temperature_2m_mean` returns HTTP 200 with an EMPTY body — no monthly key at all, even 1950–2014). Working URL found by iteration:
+  `https://climate-api.open-meteo.com/v1/climate?latitude={lat}&longitude={lon}&start_date=1950-01-01&end_date=2050-12-31&models=MRI_AGCM3_2_S&daily=temperature_2m_mean,precipitation_sum` → HTTP 200, 36,890 daily rows. The route honestly documents this in its header comment and the modelNote names MRI-AGCM3-2-S (not MRI-AGCM4-2-0).
+
+## Karachi flood data (honest answer)
+Karachi (24.86, 67.01) **does return data** in GloFAS — `noRiverData` does NOT trigger. It shows a tiny, essentially flat ~0.79 m³/s signal for all 30 days: a minor coastal drainage channel in the GloFAS grid, not the Indus mainstream (which sits further inland). `noRiverData: true` triggers only where every discharge value is null (verified on a mid-ocean point, lat −32.0 lon 172.0). River sanity checks: Panjnad/Sutlej (30.15, 71.45) = 0.45 m³/s flat (winter low flow, real values); Tiber (41.9, 12.5) = 380–1360 m³/s with flaggedDays [18–24] where discharge (1363) > 1.3 × ensemble mean (1224) — the honest flag logic fires.
+
+## Sample responses (truncated)
+- forecast: `daily[0] { date '2026-11-21', precipMm 0, precipProb 0, tMax 30.3, tMin 19.3, weatherCode 0 }`, 16 entries, `next12h[0] { time '2026-11-21T06:00', mm 0, prob 0 }`, tz Asia/Karachi.
+- flood (Tiber): `day { date '2026-11-28', discharge 1363.58, mean 1224.09, max 4730.51, min 93.19 }`, flaggedDays [18,19,20,21,22,23,24].
+- climate (Karachi): `baseline { tempC 26.31, precipMm 120.5 }`, `proj [{ 2031–2040: +0.51 °C / +55.3 % rainfall }, { 2041–2050: +1.16 °C / +57.5 % }]`, `series` 101 points (1950: 25.24 °C/162.6 mm … 2050: 27.77 °C/264.7 mm).
+
+## Sandbox network gotcha (important for future dual-stack fetches)
+Beyond the known `dns.setDefaultResultOrder("ipv4first")` fix: Node v24 runs undici fetch with **autoSelectFamily (happy-eyeballs) and a ~250 ms per-attempt timeout**. flood-api (152.53.84.73, ~252 ms TCP accept) and climate-api (5.9.98.12, ~290 ms) intermittently/always failed `fetch failed (ETIMEDOUT)` even with ipv4first, because the v4 attempt 'timed out' at 250 ms and the v6 fallback is ENETUNREACH. Fix: `net.setDefaultAutoSelectFamily(false)` alongside the dns line (added to all three new routes). Reuse this for any slow-accepting dual-stack host. (Rain route untouched per constraints — its host accepts TCP fast, so it was never affected.)
+
+## Integration notes for the owner (nothing wired by me)
+- `EarthWatchView` is already rendered by page.tsx for dept 'watch' — no wiring needed; all three new tabs work with zero page/store edits.
+- No client-side fetches to any new host — all three upstream APIs are fetched server-side, so **no CSP changes required**. Client only calls same-origin `/api/watch/forecast|flood|climate`.
+- No new npm packages; charts are pure divs/SVG; no DB.
+- `bun run lint` clean; `tsc --noEmit` clean; dev.log shows no compile errors and all three routes returning 200 (4xx only for deliberately invalid coords; the transient 502s in the log are the pre-fix ETIMEDOUT window).

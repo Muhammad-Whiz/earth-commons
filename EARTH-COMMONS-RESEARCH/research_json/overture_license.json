@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://docs.overturemaps.org/attribution",
+    "name": "Attribution and Licensing - Overture Documentation",
+    "snippet": "May 15, 2026 — Citation, attribution, and licensing information for Overture data sources, data products, and visualizations created with Overture data.",
+    "host_name": "docs.overturemaps.org",
+    "rank": 0,
+    "date": "May 15, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://docs.overturemaps.org/guides/buildings",
+    "name": "Buildings Guide - Overview | Overture Documentation",
+    "snippet": "Oct 14, 2026 — The Overture Maps buildings theme describes human-made structures with roofs or interior spaces that are permanently or semi-permanently in one ... Read more",
+    "host_name": "docs.overturemaps.org",
+    "rank": 1,
+    "date": "Oct 14, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://gee-community-catalog.org/projects/overture_buildings",
+    "name": "Overture Foundation Building Footprints",
+    "snippet": "The Overture Maps buildings theme describes human-made structures with roofs or interior spaces . Data Commons Open Database License (ODbL).",
+    "host_name": "gee-community-catalog.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYAHEIkXXuSppMSnTLKiCTOQwtBhPGipIj8lhV0C9XVxiwgq1BrG-yOhmT3KQ53DupBkI0SDNFmBf5ngzKcrBP3ygNlIzbZVcV6eRvihZ7XBGRUDRMSRw3lIQiHCUmCzCQA&gsessionid=e9cRNb-eU9LAmPdQBWe5m4bUUhpYNXLZWNDonqeDSy67pF6Dqw0S0A",
+    "name": "FAQs",
+    "snippet": "Buildings: Over 2 billion building footprints worldwide . Divisions: Administrative boundaries, from countries to neighborhoods. Places: Points of interest ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESegHEIkXXfTy56gVAreD0I2Q9hm5dyP2R7hDWvpt_GZ0yCSrHkMGhRB1cpQymJJIpraxO0JM6O980dWXSrY1asNk4U4_PTkfOq6UK8AvMcCacTrfeLZfxVBFrIevwpE8mGEeI2jv_MdCgsGIaPwp7AiVdKAJk89ilsbWW&gsessionid=e9cRNb-eU9LAmPdQBWe5m4bUUhpYNXLZWNDonqeDSy67pF6Dqw0S0A",
+    "name": "Overture January 2024 Release Notes",
+    "snippet": "The dataset includes 2.35B conflated building footprints from OSM, Esri Community Maps , Microsoft ML Building Footprints , and Google Open Buildings. The ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

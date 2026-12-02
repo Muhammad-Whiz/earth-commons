@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://api.nasa.gov/assets/html/authentication.html",
+    "name": "Authentication",
+    "snippet": "Rate limits may vary by service, but the defaults are: Hourly Limit: 1,000 requests per hour For each API key, these limits are applied across all api.nasa.gov ...",
+    "host_name": "api.nasa.gov",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://cmr.earthdata.nasa.gov/access-control/site/docs/access-control/api.html",
+    "name": "CMR Access Control - API Documentation",
+    "snippet": "A valid EDL bearer token or Launchpad token is required to search ACLs. If no token is supplied then guest permissions are used.",
+    "host_name": "cmr.earthdata.nasa.gov",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.earthdata.nasa.gov/about/esdis/eosdis/cmr",
+    "name": "Common Metadata Repository (CMR)",
+    "snippet": "3 days ago — CMR is the authoritative management system for all Earth Observing System Data and Information System (EOSDIS) metadata. Read more",
+    "host_name": "www.earthdata.nasa.gov",
+    "rank": 2,
+    "date": "Nov 17, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESegHEIkXXBMN0vSwxyUrB-XPBYVioQAXaN1Xzja8YE1ZyziRt4rF54Uv3p8gba0EwALY2JsVQFNt8OOxiErTf7gYv4wxbM_9z56N7FrfvSGWHNw_7w5iwLZcx48yw8TmWHVeWYyMypAnAXOkrBGWD3GgbPLUu9K8t0H7V&gsessionid=sXd4ZDpk3wCeVnKTYedCh56cH3uHWoin9ltGFhfT7RmNBb7U9DmR7A",
+    "name": "nasa-cmr/README.md at main - api-evangelist",
+    "snippet": "Oct 25, 2026 — Authentication Public search: No authentication required for publicly available. Rate Limits CMR does not publish fixed numeric rate limits . ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Oct 25, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESjgEBxCJF1waaQZ8rJUVuIqnT4Cik0STAKUV-Ugd7MUepXqNkqDB0WRJXT_5LSK7-m_fRjL9QSfB3Sz2PhXUqle5nUrMN4DSTMEDxYJnnMq98N9NNttWvv2LuFOsBqGdO03M6yTpqd5w5LMeaJIBUArFfHmfD6Fl3oourVqW2QCXG5WYRhrS2bG-PpQSGo4VJ&gsessionid=sXd4ZDpk3wCeVnKTYedCh56cH3uHWoin9ltGFhfT7RmNBb7U9DmR7A",
+    "name": "Collection services - earthaccess",
+    "snippet": "Client library for NASA Earthdata APIs . NASA CMR that returns data on collection services. auth is an optional parameter for queries that need authentication , ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,522 @@
+[
+ {
+  "deckSlug": "geography-foundations-l1",
+  "deckTitle": "What Is Geography? Place, Space and Maps as Arguments",
+  "front": "What two questions define the geographic perspective?",
+  "back": "WHERE is it (space) and WHY does it matter THERE (place).",
+  "source": "Place and Space: the Two Questions Geography Always Asks",
+  "order": 1
+ },
+ {
+  "deckSlug": "geography-foundations-l1",
+  "deckTitle": "What Is Geography? Place, Space and Maps as Arguments",
+  "front": "Site vs situation of a place?",
+  "back": "Site = local physical characteristics (soil, drainage, climate); situation = position relative to other places, which explains connections, trade and power.",
+  "source": "Place and Space: the Two Questions Geography Always Asks",
+  "order": 2
+ },
+ {
+  "deckSlug": "geography-foundations-l1",
+  "deckTitle": "What Is Geography? Place, Space and Maps as Arguments",
+  "front": "Why is every map an argument, not a photograph?",
+  "back": "Because authorial choices (extent, classification, symbolisation) emphasize something and hide something else; no map is neutral.",
+  "source": "Maps Are Arguments, Not Photographs",
+  "order": 3
+ },
+ {
+  "deckSlug": "geography-foundations-l1",
+  "deckTitle": "What Is Geography? Place, Space and Maps as Arguments",
+  "front": "Which three map choices most change the story?",
+  "back": "Extent (what is included), classification (how values are bucketed) and symbolisation (what the eye reads first).",
+  "source": "Maps Are Arguments, Not Photographs",
+  "order": 4
+ },
+ {
+  "deckSlug": "geography-foundations-l1",
+  "deckTitle": "What Is Geography? Place, Space and Maps as Arguments",
+  "front": "What does changing scale change?",
+  "back": "Which patterns are detectable and which claims are answerable: match the scale to the claim, zoom level is part of the argument.",
+  "source": "Scale Changes the Story",
+  "order": 5
+ },
+ {
+  "deckSlug": "geography-foundations-l1",
+  "deckTitle": "What Is Geography? Place, Space and Maps as Arguments",
+  "front": "Karachi: site or situation explains its size?",
+  "back": "Situation: roughly 24.86 N 67.00 E is the site, but its position on the Arabian Sea at the Indus mouth with routes inland explains the largest city and port.",
+  "source": "Place and Space: the Two Questions Geography Always Asks",
+  "order": 6
+ },
+ {
+  "deckSlug": "gis-fundamentals-l1",
+  "deckTitle": "GIS Fundamentals: Layers, Attributes and the Map Sandwich",
+  "front": "The GIS layer model in one sentence?",
+  "back": "The world stored as a stack of themed transparent layers (coastlines, rivers, cities, elevation); stacked they form a map, separated they can be analysed alone.",
+  "source": "The Layer Model: Transparency Stacks for the Real World",
+  "order": 1
+ },
+ {
+  "deckSlug": "gis-fundamentals-l1",
+  "deckTitle": "GIS Fundamentals: Layers, Attributes and the Map Sandwich",
+  "front": "Vector vs raster: the core difference?",
+  "back": "Vector records precise geometry (points, lines, polygons) each with attribute rows; raster records a grid of cells, each cell holding one value.",
+  "source": "Vector vs Raster: Two Languages for Space",
+  "order": 2
+ },
+ {
+  "deckSlug": "gis-fundamentals-l1",
+  "deckTitle": "GIS Fundamentals: Layers, Attributes and the Map Sandwich",
+  "front": "When is raster the natural choice?",
+  "back": "Continuous surfaces where every location has a value: satellite imagery, elevation models, land cover.",
+  "source": "Vector vs Raster: Two Languages for Space",
+  "order": 3
+ },
+ {
+  "deckSlug": "gis-fundamentals-l1",
+  "deckTitle": "GIS Fundamentals: Layers, Attributes and the Map Sandwich",
+  "front": "What does the attribute table contribute?",
+  "back": "The meaning: a country polygon carries name, ISO code, population; the map is the geometry, the table is the story.",
+  "source": "Every Feature Carries a Story: Attribute Tables",
+  "order": 4
+ },
+ {
+  "deckSlug": "gis-fundamentals-l1",
+  "deckTitle": "GIS Fundamentals: Layers, Attributes and the Map Sandwich",
+  "front": "Name the layers stacked in Earth Atlas.",
+  "back": "Country borders and city points (Natural Earth, public domain), street tiles (OpenStreetMap), satellite imagery (NASA GIBS).",
+  "source": "The Layer Model: Transparency Stacks for the Real World",
+  "order": 5
+ },
+ {
+  "deckSlug": "coordinate-systems-l1",
+  "deckTitle": "Latitude, Longitude and the Wrinkles of Earth",
+  "front": "Latitude: range and reference line?",
+  "back": "Angle north or south of the equator, from -90 (South Pole) through 0 (equator) to +90 (North Pole).",
+  "source": "Two Numbers, One Point",
+  "order": 1
+ },
+ {
+  "deckSlug": "coordinate-systems-l1",
+  "deckTitle": "Latitude, Longitude and the Wrinkles of Earth",
+  "front": "Longitude: range and reference line?",
+  "back": "Angle east or west of the prime meridian through Greenwich, from -180 to +180.",
+  "source": "Two Numbers, One Point",
+  "order": 2
+ },
+ {
+  "deckSlug": "coordinate-systems-l1",
+  "deckTitle": "Latitude, Longitude and the Wrinkles of Earth",
+  "front": "Standard coordinate pair order, and why it matters?",
+  "back": "(latitude, longitude); swapping the two can drop your point in the ocean or the wrong hemisphere.",
+  "source": "Two Numbers, One Point",
+  "order": 3
+ },
+ {
+  "deckSlug": "coordinate-systems-l1",
+  "deckTitle": "Latitude, Longitude and the Wrinkles of Earth",
+  "front": "What is a datum?",
+  "back": "The definition of where the Earth's centre is and how big the fitting ellipsoid is; WGS84 is the GPS standard, older national datums fit their regions slightly differently.",
+  "source": "Datums: Where the Grid Meets the Lumpy Earth",
+  "order": 4
+ },
+ {
+  "deckSlug": "coordinate-systems-l1",
+  "deckTitle": "Latitude, Longitude and the Wrinkles of Earth",
+  "front": "Why must every flat map lie?",
+  "back": "A curved surface cannot be flattened without distortion; every projection distorts area, shape, distance or direction, none escapes all four.",
+  "source": "All Flat Maps Lie (Choose Your Lie)",
+  "order": 5
+ },
+ {
+  "deckSlug": "coordinate-systems-l1",
+  "deckTitle": "Latitude, Longitude and the Wrinkles of Earth",
+  "front": "Mercator's famous distortion?",
+  "back": "Preserves local shape and direction but inflates area toward the poles: Greenland looks Africa-sized though Africa is about 14 times larger.",
+  "source": "All Flat Maps Lie (Choose Your Lie)",
+  "order": 6
+ },
+ {
+  "deckSlug": "population-geography-l1",
+  "deckTitle": "Mapping People: Density, Distribution and Honest Uncertainty",
+  "front": "Distribution vs density?",
+  "back": "Distribution describes where people are (spread); density makes it numeric: persons per square kilometre averaged over an area.",
+  "source": "Distribution vs Density: Two Different Maps",
+  "order": 1
+ },
+ {
+  "deckSlug": "population-geography-l1",
+  "deckTitle": "Mapping People: Density, Distribution and Honest Uncertainty",
+  "front": "Why can average density mislead?",
+  "back": "Averages hide concentration: a country can look empty on average while nearly everyone lives in one ribbon or coastal belt.",
+  "source": "Distribution vs Density: Two Different Maps",
+  "order": 2
+ },
+ {
+  "deckSlug": "population-geography-l1",
+  "deckTitle": "Mapping People: Density, Distribution and Honest Uncertainty",
+  "front": "How are gridded population products (WorldPop, GHSL) built?",
+  "back": "Census counts per administrative unit are redistributed onto small cells using ancillary evidence: settlements, roads, night lights, topography.",
+  "source": "How Gridded Population Is Made (and Why It's Not Magic)",
+  "order": 3
+ },
+ {
+  "deckSlug": "population-geography-l1",
+  "deckTitle": "Mapping People: Density, Distribution and Honest Uncertainty",
+  "front": "Is a population grid a count?",
+  "back": "No, it is a model of the census: cells carry uncertainty inherited from census timing and the redistribution method.",
+  "source": "How Gridded Population Is Made (and Why It's Not Magic)",
+  "order": 4
+ },
+ {
+  "deckSlug": "population-geography-l1",
+  "deckTitle": "Mapping People: Density, Distribution and Honest Uncertainty",
+  "front": "Three questions to ask any population claim?",
+  "back": "Which boundary (city proper or metro region), which year (census or projection), which unit (persons, density, share).",
+  "source": "Reading Population Claims Like a Geographer",
+  "order": 5
+ },
+ {
+  "deckSlug": "cartographic-design-l1",
+  "deckTitle": "Cartographic Design: Making Maps People Can Read",
+  "front": "Figure vs ground?",
+  "back": "Figure is the data the map is about (pulled forward with saturation, weight, size); ground is context (pushed back with muted colours and thin lines).",
+  "source": "Figure and Ground: What the Eye Reads First",
+  "order": 1
+ },
+ {
+  "deckSlug": "cartographic-design-l1",
+  "deckTitle": "Cartographic Design: Making Maps People Can Read",
+  "front": "Colour scheme for one-directional data?",
+  "back": "Sequential, light-to-dark single hue: population density from low to high.",
+  "source": "Colour Schemes: Sequential, Diverging, Categorical",
+  "order": 2
+ },
+ {
+  "deckSlug": "cartographic-design-l1",
+  "deckTitle": "Cartographic Design: Making Maps People Can Read",
+  "front": "Colour scheme for data with a meaningful middle?",
+  "back": "Diverging, two hues meeting at a neutral centre: temperature anomalies around zero, gains and losses around a baseline.",
+  "source": "Colour Schemes: Sequential, Diverging, Categorical",
+  "order": 3
+ },
+ {
+  "deckSlug": "cartographic-design-l1",
+  "deckTitle": "Cartographic Design: Making Maps People Can Read",
+  "front": "When do you use a categorical palette?",
+  "back": "Unordered classes such as land-use types or language families: distinct hues of similar visual weight.",
+  "source": "Colour Schemes: Sequential, Diverging, Categorical",
+  "order": 4
+ },
+ {
+  "deckSlug": "cartographic-design-l1",
+  "deckTitle": "Cartographic Design: Making Maps People Can Read",
+  "front": "Why is attribution part of design, not a legal chore?",
+  "back": "It keeps trust visible: OSM carries ODbL attribution duties, NASA asks for courtesy lines; footer or per-layer placement avoids clutter.",
+  "source": "Attribution Is Design: Legends, Licences and Trust",
+  "order": 5
+ },
+ {
+  "deckSlug": "remote-sensing-l1",
+  "deckTitle": "Reading Satellite Images: What the Eye in Orbit Sees",
+  "front": "What does one pixel actually record?",
+  "back": "Reflected or emitted light in one or more wavelength bands at one moment: an image is a grid of measurements, not a photograph.",
+  "source": "Every Pixel Is a Measurement",
+  "order": 1
+ },
+ {
+  "deckSlug": "remote-sensing-l1",
+  "deckTitle": "Reading Satellite Images: What the Eye in Orbit Sees",
+  "front": "The three resolutions of a sensor?",
+  "back": "Spatial (pixel size on the ground), spectral (number and placement of bands), temporal (revisit frequency).",
+  "source": "Every Pixel Is a Measurement",
+  "order": 2
+ },
+ {
+  "deckSlug": "remote-sensing-l1",
+  "deckTitle": "Reading Satellite Images: What the Eye in Orbit Sees",
+  "front": "Real spatial resolution examples?",
+  "back": "Sentinel-2 about 10 m, MODIS 250 m, GIBS daily layers roughly 250-500 m.",
+  "source": "Every Pixel Is a Measurement",
+  "order": 3
+ },
+ {
+  "deckSlug": "remote-sensing-l1",
+  "deckTitle": "Reading Satellite Images: What the Eye in Orbit Sees",
+  "front": "Why is deep clear water nearly black in imagery?",
+  "back": "It absorbs almost all light across visible bands; shallow or sediment-rich water reflects more and looks tan or milky.",
+  "source": "True Colour and Beyond: Reading Signatures",
+  "order": 4
+ },
+ {
+  "deckSlug": "remote-sensing-l1",
+  "deckTitle": "Reading Satellite Images: What the Eye in Orbit Sees",
+  "front": "Why must composite imagery carry a date?",
+  "back": "Composites such as Blue Marble stitch many passes over weeks or months; claims about today need daily imagery instead.",
+  "source": "Imagery Honesty: Dates, Composites and What a Picture Cannot Say",
+  "order": 5
+ },
+ {
+  "deckSlug": "remote-sensing-l1",
+  "deckTitle": "Reading Satellite Images: What the Eye in Orbit Sees",
+  "front": "What can true-colour imagery not show?",
+  "back": "Elevation (needs a DEM), temperature (needs thermal bands), ownership, or causes: pixels constrain interpretation, they do not prove it.",
+  "source": "Imagery Honesty: Dates, Composites and What a Picture Cannot Say",
+  "order": 6
+ },
+ {
+  "deckSlug": "spatial-analysis-l2",
+  "deckTitle": "Spatial Analysis I: Measurement You Can Defend",
+  "front": "Three honest meanings of distance between two cities?",
+  "back": "Straight-line on a flat map (distorted), great-circle on the sphere (the aircraft path), route distance along roads (what you actually drive).",
+  "source": "What Does 'Distance' Even Mean?",
+  "order": 1
+ },
+ {
+  "deckSlug": "spatial-analysis-l2",
+  "deckTitle": "Spatial Analysis I: Measurement You Can Defend",
+  "front": "Great-circle distance Karachi to Lahore?",
+  "back": "About 1,000 km; route distance along roads runs longer.",
+  "source": "What Does 'Distance' Even Mean?",
+  "order": 2
+ },
+ {
+  "deckSlug": "spatial-analysis-l2",
+  "deckTitle": "Spatial Analysis I: Measurement You Can Defend",
+  "front": "What is a buffer, really?",
+  "back": "Everything within X of a feature: distance turned into a polygon, and an assumption, because straight-line buffers ignore real movement friction.",
+  "source": "Buffers and Zones: Distance Made Spatial",
+  "order": 3
+ },
+ {
+  "deckSlug": "spatial-analysis-l2",
+  "deckTitle": "Spatial Analysis I: Measurement You Can Defend",
+  "front": "What must a reproducible measurement record?",
+  "back": "Input data and geocoder, method (great-circle vs route), parameters (radii, units, waypoints) and the timestamp.",
+  "source": "Reproducible Results: State Everything, Trust Everything You Wrote",
+  "order": 4
+ },
+ {
+  "deckSlug": "spatial-analysis-l2",
+  "deckTitle": "Spatial Analysis I: Measurement You Can Defend",
+  "front": "Why record the timestamp of an analysis?",
+  "back": "Places, boundaries and tools change; a result without a timestamp cannot be redone faithfully later.",
+  "source": "Reproducible Results: State Everything, Trust Everything You Wrote",
+  "order": 5
+ },
+ {
+  "deckSlug": "political-geography-l1",
+  "deckTitle": "States, Borders and Disputed Lines",
+  "front": "State vs nation?",
+  "back": "A state is a political claim with territory, population, government and recognition; a nation is a people with shared identity that may lack a state (Kurds, Catalans).",
+  "source": "The State as a Map Object",
+  "order": 1
+ },
+ {
+  "deckSlug": "political-geography-l1",
+  "deckTitle": "States, Borders and Disputed Lines",
+  "front": "Is Greenland a state?",
+  "back": "No: it is a territory under the Kingdom of Denmark, land under jurisdiction without full statehood.",
+  "source": "The State as a Map Object",
+  "order": 2
+ },
+ {
+  "deckSlug": "political-geography-l1",
+  "deckTitle": "States, Borders and Disputed Lines",
+  "front": "Why can two reputable border datasets disagree?",
+  "back": "They encode different positions: de-facto control with status notes versus full national claims (Kashmir, Crimea, Western Sahara).",
+  "source": "When Datasets Disagree: Disputed Territory in Data",
+  "order": 3
+ },
+ {
+  "deckSlug": "political-geography-l1",
+  "deckTitle": "States, Borders and Disputed Lines",
+  "front": "What politics lives inside OSM data?",
+  "back": "Volunteer-maintained borders, place names and classifications embed community decisions, published under ODbL.",
+  "source": "The Politics of the Map Data Itself",
+  "order": 4
+ },
+ {
+  "deckSlug": "political-geography-l1",
+  "deckTitle": "States, Borders and Disputed Lines",
+  "front": "Why do place names carry politics?",
+  "back": "Competing and historical names (Derry/Londonderry, Peking/Beijing) mark whose story the map tells.",
+  "source": "The Politics of the Map Data Itself",
+  "order": 5
+ },
+ {
+  "deckSlug": "buffers-overlays-influence-l2",
+  "deckTitle": "Buffers, Overlays and the Geometry of Influence",
+  "front": "What question is a buffer really asking?",
+  "back": "Within X of WHAT, measured HOW: walking distance or straight-line, channel centreline or bank? The measure is the assumption.",
+  "source": "A Buffer Is a Question, Not a Shape",
+  "order": 1
+ },
+ {
+  "deckSlug": "buffers-overlays-influence-l2",
+  "deckTitle": "Buffers, Overlays and the Geometry of Influence",
+  "front": "What does the intersect overlay keep?",
+  "back": "Only the shared territory of both layers: flood-prone areas that are also residential, for example.",
+  "source": "Overlay: Where Two Truths Intersect",
+  "order": 2
+ },
+ {
+  "deckSlug": "buffers-overlays-influence-l2",
+  "deckTitle": "Buffers, Overlays and the Geometry of Influence",
+  "front": "Union vs difference (erase)?",
+  "back": "Union keeps everything from both layers; difference keeps one layer minus the other, such as farmland not yet protected.",
+  "source": "Overlay: Where Two Truths Intersect",
+  "order": 3
+ },
+ {
+  "deckSlug": "buffers-overlays-influence-l2",
+  "deckTitle": "Buffers, Overlays and the Geometry of Influence",
+  "front": "Why do overlays inherit weaknesses?",
+  "back": "The new geometry inherits the errors and assumptions of both parent layers and compounds them.",
+  "source": "Overlay: Where Two Truths Intersect",
+  "order": 4
+ },
+ {
+  "deckSlug": "buffers-overlays-influence-l2",
+  "deckTitle": "Buffers, Overlays and the Geometry of Influence",
+  "front": "What are edge effects?",
+  "back": "Distortions caused by the analysis window: a density or elevation summary changes when the window edge cuts a real catchment or coastline.",
+  "source": "Edge Effects and the Lies of Small Windows",
+  "order": 5
+ },
+ {
+  "deckSlug": "buffers-overlays-influence-l2",
+  "deckTitle": "Buffers, Overlays and the Geometry of Influence",
+  "front": "Why must a buffer radius be disclosed?",
+  "back": "A 3 km zone around a river means different risk from the centreline versus the bank, and the radius itself is a judgement.",
+  "source": "A Buffer Is a Question, Not a Shape",
+  "order": 6
+ },
+ {
+  "deckSlug": "satellite-imagery-reading-l2",
+  "deckTitle": "Reading Satellite Imagery Honestly",
+  "front": "The resolution triangle trade-off?",
+  "back": "You cannot maximize spatial, spectral and temporal resolution together: MODIS sees the whole planet daily at 250 m; Sentinel-2 sees 10 m but revisits every few days.",
+  "source": "The Resolution Triangle: You Cannot Maximize All Three",
+  "order": 1
+ },
+ {
+  "deckSlug": "satellite-imagery-reading-l2",
+  "deckTitle": "Reading Satellite Imagery Honestly",
+  "front": "Why do snow and clouds confuse beginners?",
+  "back": "Both are bright white in true colour; telling them apart needs other bands, timing or a second observation.",
+  "source": "True Colour Is a Language: Reading What You See",
+  "order": 2
+ },
+ {
+  "deckSlug": "satellite-imagery-reading-l2",
+  "deckTitle": "Reading Satellite Imagery Honestly",
+  "front": "How does a sediment plume look?",
+  "back": "Turbid water appears tan or milky along deltas and coasts, while deep clear water is nearly black.",
+  "source": "True Colour Is a Language: Reading What You See",
+  "order": 3
+ },
+ {
+  "deckSlug": "satellite-imagery-reading-l2",
+  "deckTitle": "Reading Satellite Imagery Honestly",
+  "front": "What does elevation require that imagery lacks?",
+  "back": "A DEM, a different measurement entirely; imagery alone cannot show height.",
+  "source": "What Imagery Cannot Tell You (Without More Work)",
+  "order": 4
+ },
+ {
+  "deckSlug": "satellite-imagery-reading-l2",
+  "deckTitle": "Reading Satellite Imagery Honestly",
+  "front": "The honest path from dark pixel to claim?",
+  "back": "Dark pixel, then candidate interpretation, then corroborating data (other bands, ground knowledge, dates), then stated uncertainty.",
+  "source": "What Imagery Cannot Tell You (Without More Work)",
+  "order": 5
+ },
+ {
+  "deckSlug": "terrain-flood-screening-l3",
+  "deckTitle": "Terrain and Flood Screening from Real DEMs",
+  "front": "What does one DEM cell store?",
+  "back": "One best-estimate surface elevation per grid cell; Copernicus GLO-30 holds one value per roughly 30 m square, derived from TanDEM-X radar interferometry (2011-2015).",
+  "source": "A DEM Is a Measurement, Not the Ground",
+  "order": 1
+ },
+ {
+  "deckSlug": "terrain-flood-screening-l3",
+  "deckTitle": "Terrain and Flood Screening from Real DEMs",
+  "front": "Where do radar DEMs misread?",
+  "back": "Dense urban cores, water surfaces and steep slopes; vertical accuracy is typically 1-4 m depending on terrain.",
+  "source": "A DEM Is a Measurement, Not the Ground",
+  "order": 2
+ },
+ {
+  "deckSlug": "terrain-flood-screening-l3",
+  "deckTitle": "Terrain and Flood Screening from Real DEMs",
+  "front": "Shape of a coastal city's elevation histogram?",
+  "back": "A long low shoulder (beaches, ports, tidal flats), a dense mid-range bulge (the built city), and a tail of hills.",
+  "source": "From Histogram to Exposure Fraction",
+  "order": 3
+ },
+ {
+  "deckSlug": "terrain-flood-screening-l3",
+  "deckTitle": "Terrain and Flood Screening from Real DEMs",
+  "front": "How do you read the exposure fraction?",
+  "back": "Off the histogram's cumulative curve: the share of sampled cells at or below the threshold height.",
+  "source": "From Histogram to Exposure Fraction",
+  "order": 4
+ },
+ {
+  "deckSlug": "terrain-flood-screening-l3",
+  "deckTitle": "Terrain and Flood Screening from Real DEMs",
+  "front": "Why is '34.7% of area below 2 m' over-precise?",
+  "back": "The DEM's vertical error (1-4 m) is comparable to the threshold itself; the defensible claim is a range with the uncertainty stated.",
+  "source": "Reporting a Screening Without Lying",
+  "order": 5
+ },
+ {
+  "deckSlug": "terrain-flood-screening-l3",
+  "deckTitle": "Terrain and Flood Screening from Real DEMs",
+  "front": "Two disclosures every screening report needs?",
+  "back": "The window (extent and its edge effects) and the DEM vertical accuracy compared with the chosen threshold.",
+  "source": "Reporting a Screening Without Lying",
+  "order": 6
+ },
+ {
+  "deckSlug": "transparent-mcda-l3",
+  "deckTitle": "Transparent Site Suitability: MCDA Without the Black Box",
+  "front": "What is an MCDA factor really?",
+  "back": "A judgement wearing a number: each factor has a direction (more or less is better) and a proxy quality, like distance to settlement standing in for access.",
+  "source": "Factors Are Judgements Wearing Numbers",
+  "order": 1
+ },
+ {
+  "deckSlug": "transparent-mcda-l3",
+  "deckTitle": "Transparent Site Suitability: MCDA Without the Black Box",
+  "front": "Why must factors be normalized?",
+  "back": "They live on incompatible scales (square kilometres, kilometres, percent); combining them forces a common scale, and every normalization embeds an opinion.",
+  "source": "Normalization and Weights: Where Models Quietly Decide",
+  "order": 2
+ },
+ {
+  "deckSlug": "transparent-mcda-l3",
+  "deckTitle": "Transparent Site Suitability: MCDA Without the Black Box",
+  "front": "Min-max normalization's weakness?",
+  "back": "One extreme value stretches the whole scale; threshold curves encode real-world cut-offs instead.",
+  "source": "Normalization and Weights: Where Models Quietly Decide",
+  "order": 3
+ },
+ {
+  "deckSlug": "transparent-mcda-l3",
+  "deckTitle": "Transparent Site Suitability: MCDA Without the Black Box",
+  "front": "What do weights do in a suitability model?",
+  "back": "They quietly decide the ranking; a model is only transparent when weights, normalization and factor directions are all stated.",
+  "source": "Normalization and Weights: Where Models Quietly Decide",
+  "order": 4
+ },
+ {
+  "deckSlug": "transparent-mcda-l3",
+  "deckTitle": "Transparent Site Suitability: MCDA Without the Black Box",
+  "front": "What must a suitability score never claim?",
+  "back": "Approval: it ranks options as structured comparisons of geodata proxies, and real decisions require professional engineering review.",
+  "source": "Decision Boundaries and the Review Banner",
+  "order": 5
+ }
+]

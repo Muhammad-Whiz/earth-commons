@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="ocean" cx="38%" cy="32%" r="80%">
+      <stop offset="0%" stop-color="#1d8a6b"/>
+      <stop offset="55%" stop-color="#0f6e52"/>
+      <stop offset="100%" stop-color="#07402f"/>
+    </radialGradient>
+    <clipPath id="sphere"><circle cx="32" cy="32" r="26"/></clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="27.5" fill="#07402f"/>
+  <circle cx="32" cy="32" r="26" fill="url(#ocean)"/>
+  <g clip-path="url(#sphere)" fill="#7fd6a4" stroke="#5cb87f" stroke-width="0.6">
+    <path d="M14 12 C20 10 24 14 22 19 C20 24 15 25 12 22 C9 19 10 14 14 12 Z"/>
+    <path d="M26 22 C33 20 38 24 37 30 C36 35 30 37 26 34 C22 31 22 25 26 22 Z"/>
+    <path d="M40 10 C47 9 52 14 50 19 C48 23 42 23 40 19 C38 15 38 12 40 10 Z"/>
+    <path d="M44 30 C51 30 55 36 52 42 C49 47 43 46 41 41 C39 36 40 32 44 30 Z"/>
+    <path d="M20 40 C25 38 29 42 28 47 C27 52 21 54 17 50 C14 46 16 42 20 40 Z"/>
+    <path d="M30 44 C34 43 37 46 36 50 C35 54 30 55 28 52 C26 49 27 45 30 44 Z"/>
+  </g>
+  <g clip-path="url(#sphere)" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="0.8">
+    <ellipse cx="32" cy="32" rx="26" ry="26"/>
+    <ellipse cx="32" cy="32" rx="19" ry="26"/>
+    <ellipse cx="32" cy="32" rx="9" ry="26"/>
+    <line x1="6" y1="32" x2="58" y2="32"/>
+    <path d="M10 20 Q32 26 54 20"/>
+    <path d="M10 44 Q32 38 54 44"/>
+  </g>
+  <circle cx="32" cy="32" r="26" fill="none" stroke="#e8f5ee" stroke-opacity="0.5" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/maplibre/awesome-maplibre",
+    "name": "A collection of awesome things that use or support MapLibre!",
+    "snippet": "MapLibre GL JS - A map SDK for rendering maps on the Web. Plugin for drawing and editing geometry layers . map as an OpenLayers layer. Features interactive ...",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://geoman.io/blog/the-state-of-the-maplibre-plugin-ecosystem",
+    "name": "The State of the MapLibre Ecosystem: A 2025 Plugin",
+    "snippet": "Nov 27, 2025 — MapLibre - Geoman aims to give MapLibre applications advanced geometry editing tools to give a \"CAD-like\" feel. While tools like Mapbox- GL - Draw ... Read more",
+    "host_name": "geoman.io",
+    "rank": 1,
+    "date": "Nov 27, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/geoman-io/maplibre-geoman",
+    "name": "maplibre-geoman",
+    "snippet": "The most powerful MapLibre / Mapbox plugin for drawing and editing geometry layers. Creating And Editing Geometry Layers Draw , Edit, Drag, Cut, Rotate, Split, ...",
+    "host_name": "github.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAEScgHEIkXX80ysnKgsL7YQRS8iQbqmNaGwVYfCQ9hJ2-5nvZUcv_Q_tLX6E6OLF-IeNtWf-EGPV3LICc87oQJg0sOmHQZPzp8JX9WkeuWvtAYscgUNOxA8W32v3azLVEAkkGEHYcNDxEqzzgOjrklrVBl_Wg&gsessionid=_0aSsNQU7VSf1MO0M7a6w98LLJYI5SiBotwIg5OtgN5z2RLyoDawFg",
+    "name": "Plugins - MapLibre GL JS",
+    "snippet": "MapLibre GL JS is a TypeScript library that uses WebGL to render interactive maps from vector tiles in a browser. drawing and editing features on maps. drawing ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESgwEBxCJF13j_zg4ov1HuNYW5uqrXAo5mWOqyAd5-96JNKvuHJoKC64XDVNf-qQIXkVEQBXpUcjCZ1_30Ya6R74ZsiIwr7CmFhD81ChwQngrGJH0ojVl_oWe-3-l24U-KmnEt7Xp-i7TrMQCrCd_KECywYNbZMz-_AtGAyiZid6AuCNxeHA&gsessionid=_0aSsNQU7VSf1MO0M7a6w98LLJYI5SiBotwIg5OtgN5z2RLyoDawFg",
+    "name": "README.md - opengeos/maplibre-gl-geo-editor",
+    "snippet": "A powerful MapLibre GL plugin for creating and editing geometries. Extends the free Geoman control with advanced editing features including Union, Split, Scale ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZQHEIkXX__a08tnA0r2k8_neqzLr78l3MsdZOIjTNVRli2kpxWAf7RsF--GAo17DNACDM8rIbjmvbyVWtjVJWD04IlP7r62_aS79JEyUA4ovWfzCnmmpijw1I5qnrCEuVcbz9-z7&gsessionid=_0aSsNQU7VSf1MO0M7a6w98LLJYI5SiBotwIg5OtgN5z2RLyoDawFg",
+    "name": "maplibre-gl-js",
+    "snippet": "MapLibre GL JS , Android, iOS, Leaflet , OpenLayers , A library for drawing on maps that supports Mapbox, MapLibre , Google Maps, OpenLayers and Leaflet",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYgHEIkXXCFeLVemIHu3MoRe4eiWof4fJv1mdH8_HMDL5uZh4PeIlri2aA8xYoqBbdrHF28dwBFLqK1kFYXyEbej9E2AzW4HGOeb7C4JR1jcdJYxHaD9EvdtWvGlsMbMpUsjA&gsessionid=_0aSsNQU7VSf1MO0M7a6w98LLJYI5SiBotwIg5OtgN5z2RLyoDawFg",
+    "name": "Plugins - Make with MapLibre",
+    "snippet": "A cross-library drawing tool that works with MapLibre GL JS , Leaflet , OpenLayers , and Google Maps. Draw and edit geometries with a consistent API. Live demo. Read more",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESXwHEIkXXc-5YBfJZrxY-veERION2-ZbTC_sZh2NUdTK9IzFgqU_4VgJ9FN8jZsBkzWtn4IYfYtdThlG2VHNO9Dv8PvnckuEorH0DxAkLk1sfLxS3DJP0gez7WPzznS4f&gsessionid=_0aSsNQU7VSf1MO0M7a6w98LLJYI5SiBotwIg5OtgN5z2RLyoDawFg",
+    "name": "Plugins",
+    "snippet": "Leaflet is a modern, lightweight open-source JavaScript library for building powerful interactive maps. add a MapLibre or Mapbox GL map to Leaflet as a layer. ...",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESlAEBxCJF10CSu9_W_74gfge3eBQc8asRKrCrQjOkj5NN7O-rv3CMsw9c0grvYyMNM2qii8mopv-CDw73TlWQeCuOMjEpVh-zJqdIFk5bcRFHfKR7vOAmLqy8QaidUGZDxncqJCJNmkY5kxqfcEIX7dBf8gxOKhoNpA9k1K9nwrcSjv5Ns_l0ax7l9-KwYpsJAJFdAtLR&gsessionid=_0aSsNQU7VSf1MO0M7a6w98LLJYI5SiBotwIg5OtgN5z2RLyoDawFg",
+    "name": "Is it just me or is Leaflet in fact more user-friendly and",
+    "snippet": "I have been using Leaflet and its Python wrapper Folium for years now, never had a problem I couldn't solve by googling for a couple minutes.\n\nNow, ...",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

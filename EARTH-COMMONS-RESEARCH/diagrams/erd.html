@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background:#f5f8fc; padding:24px; }
+  .canvas { width:1300px; background:#f5f8fc; padding:28px; position:relative; }
+  .title { font-size:28px; font-weight:bold; color:#142840; margin-bottom:26px; }
+  .group { border:2px dashed #9db8cc; border-radius:12px; padding:16px; margin-bottom:18px; background:#ffffff; }
+  .group h3 { font-size:19px; letter-spacing:1px; color:#5a7a96; text-transform:uppercase; margin-bottom:12px; }
+  .row { display:flex; gap:14px; }
+  .ent { flex:1; border:2px solid #1a4a7a; border-radius:8px; background:#e4ecf5; padding:10px 12px; }
+  .ent b { display:block; font-size:19px; color:#142840; margin-bottom:4px; }
+  .ent span { font-size:15.5px; color:#5a7a96; line-height:1.3; display:block; }
+  .ent.hub { background:#1a4a7a; } .ent.hub b { color:#fff; } .ent.hub span { color:#cfe0f0; }
+  .ent.gold { border-color:#c89b3c; background:#faf3e2; }
+  .links { font-size:16px; color:#5a7a96; margin-top:10px; line-height:1.5; }
+  .k { color:#1a4a7a; font-weight:bold; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">Initial Data Model — simplified ERD (full schema: 07_DATABASE_ARCHITECTURE.md)</div>
+
+  <div class="group">
+    <h3>Identity &amp; Tenancy</h3>
+    <div class="row">
+      <div class="ent"><b>users</b><span>email · locale · MFA</span></div>
+      <div class="ent"><b>organizations</b><span>plan · settings</span></div>
+      <div class="ent"><b>org_members</b><span>role: owner / admin / editor / viewer</span></div>
+      <div class="ent"><b>api_keys</b><span>scopes · hash · revocation</span></div>
+      <div class="ent"><b>audit_events</b><span>append-only · partitions</span></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>Geography &amp; Catalogue</h3>
+    <div class="row">
+      <div class="ent"><b>geo_entities</b><span>kind: sovereign / observer / territory / disputed / feature / marine</span></div>
+      <div class="ent hub"><b>datasets</b><span>licence_id · bbox · temporal · status: verified / unverified / restricted</span></div>
+      <div class="ent"><b>dataset_versions</b><span>checksum · storage_uri</span></div>
+      <div class="ent"><b>data_sources · licences</b><span>attribution · commercial_use flags</span></div>
+      <div class="ent"><b>map_layers</b><span>style · visibility · owner scope</span></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>Projects &amp; Processing</h3>
+    <div class="row">
+      <div class="ent hub"><b>projects</b><span>atlas / research / builder / academy</span></div>
+      <div class="ent"><b>jobs</b><span>params · status · worker_version</span></div>
+      <div class="ent gold"><b>model_runs</b><span>inputs+checksums · metrics · uncertainty · disclaimer</span></div>
+      <div class="ent"><b>model_registry</b><span>method · assumptions · validation</span></div>
+      <div class="ent"><b>scenarios</b><span>baseline / optimistic / adverse / custom</span></div>
+    </div>
+  </div>
+
+  <div class="group">
+    <h3>Knowledge &amp; Auxiliaries</h3>
+    <div class="row">
+      <div class="ent"><b>notes</b><span>links: project / dataset / entity / location</span></div>
+      <div class="ent gold"><b>historical_items</b><span>typology: original / digitized / reconstruction / modelled / observation</span></div>
+      <div class="ent"><b>ai_interactions</b><span>tools_called · citations · cost</span></div>
+      <div class="ent"><b>subscriptions · usage_records</b><span>plans · metered quotas</span></div>
+    </div>
+  </div>
+
+  <div class="links">
+    Key relations: <span class="k">organizations 1—n projects</span> · <span class="k">projects 1—n map_layers / jobs</span> ·
+    <span class="k">datasets 1—n dataset_versions</span> · <span class="k">datasets n—1 licences / data_sources</span> ·
+    <span class="k">jobs 1—1 model_runs (n—1 model_registry)</span> · <span class="k">model_runs 1—n scenarios</span> ·
+    <span class="k">geo_entities 1—n historical_items</span> · <span class="k">RLS on every tenant table</span>
+  </div>
+</div>
+</body>
+</html>

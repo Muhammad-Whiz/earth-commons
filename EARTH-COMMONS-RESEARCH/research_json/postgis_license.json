@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://postgis.net/documentation/faq/gpl-license",
+    "name": "Will the GPL license used by PostGIS force me to release",
+    "snippet": "PostGIS is open source software available under the GNU GPLv2 . Almost certainly not. your software can use a PostgreSQL/ PostGIS database as much as it wants ...",
+    "host_name": "postgis.net",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/postgis/postgis/blob/master/LICENSE.TXT",
+    "name": "postgis/LICENSE.TXT at master",
+    "snippet": "This file attempts to include all licenses that apply within the PostGIS source tree, GNU General Public License , either version 2. GPL/V2+ SFCGAL relies on ...",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://opensource.org/license/gpl-2-0",
+    "name": "GNU General Public License version 2",
+    "snippet": "GNU General Public License is intended to guarantee your freedom to share and change free software–to make sure the software is free for all its users.",
+    "host_name": "opensource.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESdQHEIkXXs-Sk1wsvQQCWjQbsMN2w0iw0TNrFIAwr0bNaWAnDNED628y0_UZyghXzoiCP0hrVn_Al_MwKqyx2HslroFKe1zLJSJX2g3GK_u5wP1wJF2_ClC_KoncSaVNvRTb5hYdyRmmJx3jaYmdiGrv-1beSxg&gsessionid=kY2YK0MdiUDL6gwoFtjMDDwTaiCVx5miNhErbid6K3X7hYhYAUbQgA",
+    "name": "GNU General Public License, version 2",
+    "snippet": "GNU General Public License is intended to guarantee your freedom to share and change free software--to make sure the software is free for all its users.",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZgHEIkXX0jiHBbudhkrSO0CtZ1A6ZHc7a73y9Q8ckTM42Ypok0wGM5nuDmXB5in8H9f1Isalp0aTuJrM47TNO1FnFrXhAy0KKzlpW8mnxHVv3L3DMA-Ai3LOZ2gf4TW00D3Dd4Yryw&gsessionid=kY2YK0MdiUDL6gwoFtjMDDwTaiCVx5miNhErbid6K3X7hYhYAUbQgA",
+    "name": "2515 (clarify licensing of PostGIS core as GPL2+)",
+    "snippet": "The current core of PostGIS is licensed as GPL2 _only_. They are licensed under GPLv2 and use CGAL 3.9+.",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

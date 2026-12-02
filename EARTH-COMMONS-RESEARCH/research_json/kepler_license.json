@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://github.com/keplergl/kepler.gl/blob/master/LICENSE",
+    "name": "kepler.gl/LICENSE at master · keplergl",
+    "snippet": "Kepler.gl is a powerful open source geospatial analysis tool for large-scale data sets. licensed under the MIT License A short and simple permissive license ...",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/keplergl/kepler.gl-data",
+    "name": "keplergl/kepler.gl-data: Datasets for",
+    "snippet": "This repo is a friendly clone of Uber's original https:// github .com/ uber -web/ kepler . gl -data repository. The main reason that clone was created is that ... Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/keplergl/kepler.gl",
+    "name": "Kepler.gl is a powerful open source geospatial analysis",
+    "snippet": "Kepler.gl is a data-agnostic, high-performance web-based application for visual exploration of large-scale geolocation data sets. Built on top of MapLibre ... Read more",
+    "host_name": "github.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZwHEIkXXw9UFqoWNZ8h5-0wGqAYhLsaWXpiFnCWZUojsjwljsopmyFlseqdrIrnulTPVoxdxoo_F1UZEoRqpURK1liYSf8vL8pN_wNjQT_uR4QQaC8CT1E-33wJzGO9c43gH0uYXI_A&gsessionid=UEaCiCs0aTIo-eEgBma8jbgpM8b89nz3woaYp2rA-IKJl65NyO1Quw",
+    "name": "kepler.gl-data - uber-web",
+    "snippet": "The dataset contains two hours of flight data. Uber Movement provides free and public access to travel times data derived from billions of Uber trips. ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESbQHEIkXX9I8_WQAVtgQ-XW_Gnw5ggkBuR4TnPBU7vkFaAMNMou-y0x7awOBF4yHURWGSEKkMR-43KRgDUGr9337YC5_7pPD8rlVcd-U3oKJbJzpuTEcuDgPkFzUmgjwxpVY-W9oxcAXcPiSCxjQ&gsessionid=UEaCiCs0aTIo-eEgBma8jbgpM8b89nz3woaYp2rA-IKJl65NyO1Quw",
+    "name": "Data Security in Kepler.gl · Issue #730",
+    "snippet": "Sep 12, 2019 — I understand that kepler.gl is an open source software under MIT license . But, as per my knowledge, MIT license doesn't prohibit any kind of ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Sep 12, 2019",
+    "favicon": ""
+  }
+]

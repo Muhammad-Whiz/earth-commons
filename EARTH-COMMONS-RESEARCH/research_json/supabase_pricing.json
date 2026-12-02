@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://supabase.com/pricing",
+    "name": "Pricing & Fees",
+    "snippet": "We have a generous Free Plan. Free $0 / month … 50,000 monthly active users. Limit of 2 active projects. From $25 / month First project included. Additional ...",
+    "host_name": "supabase.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.reddit.com/r/Supabase/comments/1jk8s07/how_much_can_the_free_supabase_tier_handle",
+    "name": "How much can the free supabase tier handle?",
+    "snippet": "Hello!\nThis is my first time using supabase or any backend server ever for a private project, but was wondering if anyone knows around how many users/day, ...",
+    "host_name": "www.reddit.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.activepieces.com/blog/supabase-pricing-free-tier-limits-pro-costs-egress",
+    "name": "Supabase Pricing: Free Tier Limits, Pro Costs & Egress",
+    "snippet": "Nov 12, 2026 — Supabase has a free tier at no cost , with 500MB of database space, 5GB of egress and 50,000 monthly active users. starts at $25 per month",
+    "host_name": "www.activepieces.com",
+    "rank": 2,
+    "date": "Nov 12, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESagHEIkXXjxJ81zPQ1zTOtMXQaQRPHC2TDLosacQZgu0fTaweWMxmU4_dVT_LUCk7assXXOA04S-UVK7uyKc9u8ufJK2b_DHgwKwN5rDJY7_vMnmdTs2pKl9b06tZZdPNaJRhOtjZzBVCzdI&gsessionid=_3LZcivjn8duLMWTq6Y5fyQACTEVwmPu1yvXgW_G9s1VKOScxk028Q",
+    "name": "Supabase Pricing Page and Costs Explained (2026)",
+    "snippet": "May 26, 2026 — Supabase's Free tier limits outgoing traffic bandwidth (egress) to 5 GB per month. On the other hand, Pro and Team plans offer a 250 GB limit . Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "May 26, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESegHEIkXXOA6heCf5Ea5nf8WQyqFp873WHN-V761IgDDnw1n1PyvHBV3C6avIJ1G5-E7hCmNhX4iN5vrEMg0VqRSIRBnBFRdll6A88h7x1oQPjTnspiG3WxURo4sH7vbRfL_GJNeW9SQgZOTNdbq25PDtUE4vlaWpyly-&gsessionid=_3LZcivjn8duLMWTq6Y5fyQACTEVwmPu1yvXgW_G9s1VKOScxk028Q",
+    "name": "About billing on Supabase",
+    "snippet": "Sep 17, 2026 — Supabase offers different subscription plans — Free , Pro, Team, and Enterprise. For a closer look at each plan's features and pricing , visit our ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Sep 17, 2026",
+    "favicon": ""
+  }
+]

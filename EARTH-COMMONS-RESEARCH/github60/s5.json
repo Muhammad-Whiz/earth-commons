@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/topics/3d-globe",
+    "name": "3d-globe · GitHub Topics",
+    "snippet": "Live open source spatial intelligence on a photorealistic 3D globe . An interactive 3D WebGL globe that visualizes real-time daylight cycles. Built with Globe. ...",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/cesiumgs/cesium",
+    "name": "CesiumGS/cesium: An open-source JavaScript library for",
+    "snippet": "CesiumJS is a JavaScript library for creating 3D globes and 2D maps in a web browser without a plugin. It uses WebGL for hardware-accelerated graphics, ... Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESTgHEIkXXrxUfSN7-rz1WdS0wBvO1ObMZt0LSgHxVsp5XIucMzftoM5ytxrKCqaUYIGODsuyfZuRy2XnjqPyP3tYr9KAsTnN2ybKVnidCOw&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "Globe.GL | globe.gl",
+    "snippet": "A web component to represent data visualization layers on a 3-dimensional globe in a spherical projection. This library is a convenience wrapper around the ... Read more",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESoQEBxCJF11NFmN-cjlZ2078YR97cTB6mZt2HUf0haEASuuvuAzfbATd1ojgcWvgQYIB4IRqQjei_EjmLZdsgiq5Et8w_J291ybhnV2nUn1lcQu2XrQiUqQZWg4pBlqBUYfM93nt84ESddRpWeV0INXfnKsY5S6rANPmI_gMWqWj7SvF6OvYt1YQxhgEwq4ptj7O5yEkO99PueGKVQ0wp28lRjA&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "We built GitGlobe: An interactive 3D visualization mapping",
+    "snippet": "My collaborator Mrityunjay and I built GitGlobe, an open-source 3D visualization that maps ~200,000 GitHub commits across the planet in real- ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESXAHEIkXXKycpMJp9DGdRY8dfiB29Bkrvxh0UPwO3y5PZD3PMQzBkj2ghZ_Wt68Y3J8rCr2xaigRuxUpzYaSKg7CR4VwBFBC7-9CbdRqhO7MUecnuNMMN9lsKl2Gr&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "globe · GitHub Topics",
+    "snippet": "The NASA WorldWind Java SDK for Android (WWA) includes the library, examples and tutorials for building 3D virtual globe applications for phones and tablets. Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYgHEIkXXpvlq8xAXaclZQkrZytnabAPvr3g_udlF0bw0dxEd0R7_X8Q9GDet1B6130rJebS9I0---YdJb2hDhO8KP_flfs7c3zsp_DcgDf9510W1xvU10L1nXzqKBwJoG16H&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "CesiumJS",
+    "snippet": "CesiumJS is an open source JavaScript library for creating world-class 3D globes and maps with the best possible performance, precision, visual quality, and ...",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESwAEBxCJF11cdeXzP1ApJMW-LdHpwkVpNB0758e0BOR-_hnEzn2VpvOLFQ7-nD_jb6a84YQ7mrvrE39Vgj5MhwDtZvtOPv9iOnIZNXjBnFOdKQPxdce0iNlaupSRhOPQZN6b0Isb8hw0VAxjvO0TVaMNpnlZA69gvpRB8omoUUMiJbv9z3SGhMVFARIKWORKUh4eAzocjQBHpRzPyHL8bLkhWC1dzLI7KCT0oAjxFAR5nva20jp0LnUVjj9pe2YUy-4I&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "the first multi-platform planetary 3D globe library for JS,",
+    "snippet": "Oct 2, 2022 — The WorldWind Kotlin SDK (WWK) includes the library, examples and tutorials for building multiplatform 3D virtual globe applications for ...",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "Oct 2, 2022",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESnAEBxCJF12YC1ub_ssjaQNpXwJw6DI0sXWLcjp_NBrUD3mQcTyweZNhrNKznIKqwhGpsj2fxRUi_M1QLMTsl31-GavIV96huWhEDNMH4TQ9d--ZBBudTHNV_0EFK5f0Wi7KV-1YPQKqOTQrmb6Xr4_PxnkFvMw2dOln1SzUudA3UHLLdevQSJ21GjKKloyhgqLIiAGcKbUZGSfAtuP0&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "We built an open-source globe where developers appear when",
+    "snippet": "3D globe projection. An interactive 3D WebGL globe (GitGlobe is 100% open source !) An interactive 3D visualization mapping",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYwHEIkXXUDauaAnA1A5Cs71MUmB-83Ew8cxPOj-HRviJRD_XQqdWuwIwO9ddAeXtfl8tatwaAyJ2O97VNWpY6jasDhIXPjhXqd716KY7XLIn7g4jm7lG5ZdqL5FjmfuXPL9Bpw&gsessionid=A3_C5ndb79gjr_vEaKTgSBXkmHFJSkLDRt0pvS8i3Zf9dallJV95Cw",
+    "name": "vasturiano/globe.gl: UI component for Globe Data",
+    "snippet": "A web component to represent data visualization layers on a 3-dimensional globe in a spherical projection. This library is a convenience wrapper around the ... Read more",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

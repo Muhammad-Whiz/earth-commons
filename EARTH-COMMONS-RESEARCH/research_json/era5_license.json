@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://cds.climate.copernicus.eu/licences/licence-to-use-copernicus-products",
+    "name": "Licence to use Copernicus Products (rev. 12) - Climate Data Store",
+    "snippet": "This Licence sets out the terms for use of Copernicus Products. This Licence is free of charge, worldwide, non-exclusive, royalty free and perpetual.",
+    "host_name": "cds.climate.copernicus.eu",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://cds.climate.copernicus.eu/disclaimer-privacy",
+    "name": "Terms of use - Climate Data Store - Copernicus",
+    "snippet": "Licenses Content accessible through the CDS may only be used under the terms of the license attributed to it, as updated from time to time by the licensors.",
+    "host_name": "cds.climate.copernicus.eu",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://forum.ecmwf.int/t/cc-by-licence-to-replace-licence-to-use-copernicus-products-on-02-july-2025/13464",
+    "name": "CC-BY licence to replace Licence to use Copernicus Products on 02 July",
+    "snippet": "Wednesday 2nd July 2025, the License to use Copernicus Products in the Climate Data Store (CDS), Full legal text is provided here.",
+    "host_name": "forum.ecmwf.int",
+    "rank": 2,
+    "date": "Jun 13, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://cds.climate.copernicus.eu/licences/terms-of-use-cds",
+    "name": "Terms of use of the Copernicus Climate Data Store (rev. 13)",
+    "snippet": "Content accessible through the CDS may only be used under the terms of the license attributed to it, as updated from time to time by the licensors.",
+    "host_name": "cds.climate.copernicus.eu",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  }
+]

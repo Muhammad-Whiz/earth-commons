@@ -1,0 +1,38 @@
+[
+  {
+    "url": "https://data.globalforestwatch.org/search?collection=document&tags=tree%2520cover",
+    "name": "Global Forest Watch Open Data Portal",
+    "snippet": "Global Forest Watch Open Data Site . Tags: tree cover Remove. License Only on public content License CC BY 4.0",
+    "host_name": "data.globalforestwatch.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://data.globalforestwatch.org/documents/5fb3275e080e497fa44174d2b14d4b7c",
+    "name": "Tree cover (2000) | Global Forest Watch Open Data Portal",
+    "snippet": "This data set, a ・ displays tree cover over all global land ・ for the year 2000 at 30 × 30 meter resolution.",
+    "host_name": "data.globalforestwatch.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://data.globalforestwatch.org/search?tags=tree%20cover",
+    "name": "Global Forest Watch Open Data Portal",
+    "snippet": "Jun 28, 2023 — Displays tree extent at the ten-meter scale and tree cover at the half hectare scale to enable accurate monitoring of trees in urban areas, ... Read more",
+    "host_name": "data.globalforestwatch.org",
+    "rank": 2,
+    "date": "Jun 28, 2023",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESigEBxCJF17JHqbIhZusfC4VuFFUgqOli9lUmGAgcKUZW2QRYKkJjAjgE4Pm9Gjs_RJq-oeMrPaCD995EZ7u7bUuD4ylHv6tZbfJrH3xJ3ob43rQeuBbjMUazV9MHhetd8LzAdH57b-az4IgfNVVWVkf11q4brT_zSOpP5vLwXmd4hOjWRAQJCpBxgzA&gsessionid=3oB-y-a3v_pQwSLCU9eB_O7vNilucHejRLU2KNnN9RYGBbK8j_10kg",
+    "name": "Tree Cover Loss | Global Forest Watch Open Data Portal",
+    "snippet": "Identifies areas of gross tree cover loss. This work is licensed under a Creative Commons Attribution 4.0 International License . You are free to copy and ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  }
+]

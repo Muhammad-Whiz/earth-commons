@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+db/
+.env
+.env.*
+!.env.example
+.vercel
+*.log
+scripts/tmp/
+tool-results/
+COC-SECRETS.local.md
+tsconfig.tsbuildinfo
+next-env.d.ts

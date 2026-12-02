@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://maplibre.org/roadmap/maplibre-gl-js/globe-view",
+    "name": "Globe View",
+    "snippet": "Globe View or Globe Projection was released as part of MapLibre GL JS 5.0.0 in January 2025 . Released: December 2024",
+    "host_name": "maplibre.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/maplibre/maplibre-gl-js/releases",
+    "name": "Releases · maplibre/maplibre-gl-js",
+    "snippet": "MapLibre GL JS - Interactive vector tile maps in the browser ・ released this last week ・ throwing on the globe projection",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.maplibre.org/maplibre-gl-js/docs/examples/display-a-globe-with-an-atmosphere",
+    "name": "Display a globe with an atmosphere - MapLibre GL JS",
+    "snippet": "MapLibre GL JS is a TypeScript library that uses WebGL to render interactive maps from vector tiles in a browser. Display a globe with a fill extrusion layer … ...",
+    "host_name": "www.maplibre.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESVgHEIkXXoKDTpEek3jZe6jdTvuBVLrgEkmF8rvyKThnhcxUD9hoYUPpu5a1kMI-Y5Vi_uKXnyO2EV3pdEkhluebkBhq3yRkNo3qyft_BSKtWNaSdEJaE&gsessionid=o-WjZJVEUmJnyiuUIRoL7Q4hAwlwohkGKz73nnkj-y4IY5IQJPploQ",
+    "name": "News",
+    "snippet": "Oct 1, 2026 — Welcome to the August 2026 edition of the MapLibre Newsletter! From the rapid release cadence of MapLibre GL JS and exciting update about Globe ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Oct 1, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESeAHEIkXXM5H9QD3r8CGYmXOU7iqVaK1PsB9wYtHlkbi1fpN5rAIBt8sCa39AoKzUYQCstciWju6FuYEBBHbWkHoRJpbqiVrhsSOMgptDyUGnqQ_EuZUeETBJxJk0j3Se4_wWj5JP5IDiJGV6XXG14JmSe_d4arHC7g&gsessionid=o-WjZJVEUmJnyiuUIRoL7Q4hAwlwohkGKz73nnkj-y4IY5IQJPploQ",
+    "name": "Using MapsGL with MapLibre globe projection",
+    "snippet": "This example demonstrates using MapsGL with the MapLibre mapping library and globe projection . Starting with MapsGL 1.10.0, tile covering is tighter at the",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

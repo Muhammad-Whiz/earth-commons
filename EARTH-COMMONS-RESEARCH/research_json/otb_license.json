@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.orfeo-toolbox.org/CookBook/FAQ.html",
+    "name": "Frequently Asked Questions",
+    "snippet": "The OTB license only requires you to include a copy of the Apache license and to provide a clear attribution to the OTB project in any distribution",
+    "host_name": "www.orfeo-toolbox.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.orfeo-toolbox.org/download",
+    "name": "Download",
+    "snippet": "ORFEO ToolBox is distributed as open source under an OSI-approved license. Starting with OTB 6.0, the Apache 2.0 license is used . For prior versions, the ... Read more",
+    "host_name": "www.orfeo-toolbox.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESaAHEIkXXpJyW0L0cq6BeWd0drNYd5JVdhwHjiwsT5sD45xcMBPTGRZXHG06n5CTfEta9SpxxG4PMHOT1SJ3MklUgNYp7AQjDkcc4FCER6GdjPV5u2FXu0CaQsmV3VjucAJmxyk5u4rN1&gsessionid=y4lkWgJRusgY1Xx5UmQxHqIkVMhXwLQFntOaDILJOMkWXwYU4-tN2g",
+    "name": "Orfeo toolbox",
+    "snippet": "License edit OTB was initially distributed under the French Open Source license CeCILL … is now available under the Apache 2.0 license .",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESXwHEIkXX6fBDhzvQcI0Iotm5yVRRS0BcNg9onipLjAA_koHY5BaecTnfOmFlNKKI6AcBs6l875HFvrZ8KixJ14EKaR1v78TCSu7MG7OY96xBLeDFODkDV_wfx01x1r69&gsessionid=y4lkWgJRusgY1Xx5UmQxHqIkVMhXwLQFntOaDILJOMkWXwYU4-tN2g",
+    "name": "Orfeo ToolBox 8.1.2",
+    "snippet": "Jul 24, 2023 — Orfeo ToolBox (OTB) is an open-source C++ library for remote sensing images processing, distributed under the Apache-v2 license .",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Jul 24, 2023",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYwHEIkXXCActkt1u1XFtWol58-gCN9Pcrr01Df8npyPt_zQL00u3MgssC5qDlmGKOzMtbl5pTKKHbeN7WLvwGIMz75Vd_4ZNe0rZ-KYmuRrklvPbyspJ9NI5c5Ljfe6_MXAZCQ&gsessionid=y4lkWgJRusgY1Xx5UmQxHqIkVMhXwLQFntOaDILJOMkWXwYU4-tN2g",
+    "name": "Month: May 2017",
+    "snippet": "May 15, 2017 — New license : Apache v2.0 RFC-84. protection for open-source software ・ moving to the Apache license has no impact on users ・ they will not ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "May 15, 2017",
+    "favicon": ""
+  }
+]

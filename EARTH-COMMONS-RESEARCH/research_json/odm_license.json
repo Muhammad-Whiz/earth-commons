@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://github.com/OpenDroneMap/ODM/blob/master/LICENSE",
+    "name": "ODM/LICENSE at master · OpenDroneMap/ODM",
+    "snippet": "OpenDroneMap/ODM is licensed under the GNU Affero General Public License v3.0 … conditioned on making available complete source code of licensed works and ...",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/opendronemap/ODM",
+    "name": "OpenDroneMap/ODM: A command line toolkit to generate",
+    "snippet": "AGPL-3.0 license . More items. ODM Logo. An open source command line toolkit for processing aerial drone imagery. ODM turns simple 2D images into: Classified ... Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://community.opendronemap.org/t/commercial-usage-along-with-custom-built-software/8377",
+    "name": "Commercial usage along with custom built software - ODM",
+    "snippet": "Jul 23, 2021 — ODM is free and open source software , released under the AGPLv3. You are free to build and sell applications with it, just make sure to comply ...",
+    "host_name": "community.opendronemap.org",
+    "rank": 2,
+    "date": "Jul 23, 2021",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAEShwEBxCJF19kJ0z_OVII8EnPJVwQVb32Crk9wT6J5OeR0PzTVQ43HnHILr9oA_UTYvA0vyFNJNKUk9HdbDgLInYwrYyWGpFMOM3Vl6ZYsJ5iD_toaxZw35i583SJajWVSjVe-g_FoZJij679neSxH-LiATDF6A4InuOr7-qifVdcPcyYGsJNyfmE&gsessionid=AASxhUMPJz0hC1ZGKtaG0tMZitFiM-c_E8z0qgy7WAQ_2_aH2d5weA",
+    "name": "Data Sharing License for WebODM - General Help",
+    "snippet": "Jan 8, 2025 — The license (s) of the various components of WebODM are viewable on github ( OpenDroneMap · GitHub ) and pertain to the code itself.",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "Jan 8, 2025",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESggEBxCJF1wlao48RJQ09zQbMN175PUPS0zaebA73XUruTCZJsRuhQKpKee5TSSRkoEjcRvHeXOEp1V6Yi3pptDfLP3zoLTIaNHeHnmpL-v-4aFSXIYU0uaTBeP3JpSUZWSO0_lKvRr1qT4lnmLW2x9oKZpR-fmoejj6up9s3cJ1aTF-i&gsessionid=AASxhUMPJz0hC1ZGKtaG0tMZitFiM-c_E8z0qgy7WAQ_2_aH2d5weA",
+    "name": "About OpenDroneMap's license - ODM",
+    "snippet": "Oct 22, 2018 — GPL v 3 does not address the question of services, unlike AGPL . GPL v 3 does allow commercial use. BSD 4 clause is a nuisance, ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Oct 22, 2018",
+    "favicon": ""
+  }
+]

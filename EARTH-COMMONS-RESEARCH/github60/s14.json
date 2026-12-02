@@ -1,0 +1,83 @@
+[
+  {
+    "url": "https://github.com/topics/distance-calculator",
+    "name": "distance-calculator · GitHub Topics",
+    "snippet": "Free WordPress Plugin : Calculate the exact distance between two points in a 2D plane, 3D space, or across the Earth's surface using our fast and accurate ... Read more",
+    "host_name": "github.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/duckdb/duckdb-spatial/issues/253",
+    "name": "document more explicitly which projections are used and",
+    "snippet": "Feb 13, 2024 — hi there, based on the online tutorial i am trying to figure out how to calculate distances using meters. Read more",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "Feb 13, 2024",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZQHEIkXXoBRHyGKmYsusMOjxXe-ZYOyA473QYK8sMXH2MFqFZTpRFZjerxsUV1ulsm3Eclh0x7upoHnG2v7Umca6yKO0gItFLKRIk2-BpqWtf20NjE2h9GTrdpNfTdOzejsa83Vu&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "Papyrine/GeoConvert: Convert maps between geospatial",
+    "snippet": "Convert maps between geospatial formats , with no third-party dependencies — only the .NET base class libraries ( System.Text.Json , System.Xml , System.IO. Read more",
+    "host_name": "www.google.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESdwHEIkXXheX3xiaiVMYO6zxecxFRJjV_lRhCjIKXswjLJataRzajqFR5_DGj8VNVN_QyYzsHxQvXMNeQIvyfGf4z1TObkwmb4N61UJQG8ht0TAkK48ZbsMe6K6LmwY7bULiHBC7KaB0Or9fn6uIYOLOin5B50-hr&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "coordinates · GitHub Topics",
+    "snippet": "This package allows you to estimate the real-world geographic location of an object. php geocoding arcanedev google-maps geolocation latitude longitude ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESgQEBxCJF116kpEIqmmHLlbIBTwcgxeT7quiTP5VubCCJ0Qb0brxSZ5Jf7Xl7BPIg7dYccDrOQvXhI3ZLZMdMGEh4DRhxvOeFyKeKxto1YWsUj0g21x1FryKMUQnApfAZtWNfm1U4OqRCILFWIMrtVIPrxwN_DNVBKgAktHcYulb88Jw&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "projections package - github.com/dharmab/skyeye/pkg/",
+    "snippet": "Nov 8, 2026 — Package projections provides map projections for converting between WGS84 geographic coordinates and flat projected coordinate systems. Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Nov 8, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZwHEIkXXS3Jvbub2Ah7FfenPb6stxb-nexndxwL8WDr4Z12A7jOWbHOkXCzmuWWM50rhFSFuBq5-7Wm27cX__RelB_qf5zarG-QNltJBmeUab9h9J9Iab1YNVCOGX35S8BJU9vQrsD0&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "Outdooractive/gis-tools: A collection of",
+    "snippet": "A collection of GIS tools , including a GeoJSON implementation with projection support and WKB/TWKB/WKT coders as well as many GIS algorithms ...",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESiQEBxCJF16sJ9QrSOLCrzsPNPcKLHr4b1qdk9UduUaiFih1iouf7nrWYFVmqKLrJMjnZpZM6vday8GTfAKWo2hkpVHAPhesq22kYWvQkx-pUmQz6MzWXWBBoUpkXwOHRXepR-tF7R4zFc0caSgqCTTB43qYrFxlUWKpnmwMeJ_gCGfWGGuzu_KK6qw&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "Map projections — Intro to Python GIS CSC documentation",
+    "snippet": "Nov 16, 2018 — A map projection (or a projected coordinate system) is a systematic transformation of the latitudes and longitudes into a plain surface where ... Read more",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "Nov 16, 2018",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESWwHEIkXX-cN83Y8KqS7iJhlM_Pf8SFmGS48ii3Jk0pmZ4XXLxJZdi2uPXjnBXAHvw8TBgF_IV0wziSC_c2u-025rbN0tPSMDdGtB0Q9f2xGbRy-RpYEcnXiwmIs&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "NGS Coordinate Conversion and Transformation Tool (NCAT)",
+    "snippet": "Oct 19, 2026 — NGS Coordinate Conversion and Transformation Tool (NCAT ) · Enter lat-lon in decimal degrees · or degrees-minutes-seconds · or drag map marker to a ... Read more",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "Oct 19, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESYwHEIkXX2MAQSUUjKYuxiwapf4Qq610qWn57zQpqcxt8pSjwsaIqzHBH9xNbOAO3oTyiqe3zhQCbMXzQDqwx65WfLIj8T1h7HSoBU5bETh1djojjL-navFKPsLnhskW0nFEI1Q&gsessionid=7p6RH1oeRl4774WbJK4YL4gEboVxzSVZje-LPr1CXh0BaC-KOexBxQ",
+    "name": "7 Reprojecting geographic data - Geocomputation with R",
+    "snippet": "Most modern geographic tools that require CRS conversions, including core R- spatial packages and desktop GIS software such as QGIS, interface with PROJ, an open ... Read more",
+    "host_name": "www.google.com",
+    "rank": 8,
+    "date": "",
+    "favicon": ""
+  }
+]

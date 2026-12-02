@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background:#f5f8fc; padding:24px; }
+  .canvas { width:1300px; background:#f5f8fc; padding:28px; }
+  .layer { display:flex; gap:16px; margin-bottom:0; }
+  .band { display:flex; align-items:center; gap:12px; margin:0 0 0 0; }
+  .node { border:2px solid #1a4a7a; border-radius:10px; background:#e4ecf5; padding:14px 16px; flex:1; }
+  .node h4 { font-size:24px; color:#142840; margin-bottom:6px; }
+  .node p { font-size:18px; color:#5a7a96; line-height:1.35; }
+  .node.dark { background:#1a4a7a; }
+  .node.dark h4 { color:#ffffff; }
+  .node.dark p { color:#cfe0f0; }
+  .arrow-row { display:flex; justify-content:center; padding:2px 0; }
+  .lbl { font-size:17px; color:#5a7a96; margin-left:10px; }
+  svg { display:block; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div style="font-size:28px; font-weight:bold; color:#142840; margin-bottom:22px;">EARTH COMMONS — System Architecture (modular monolith + workers)</div>
+
+  <div class="layer">
+    <div class="node" style="max-width:420px;"><h4>Browser Client</h4><p>MapLibre GL JS v5 (2D + globe) · CesiumJS (3D) · Workspace UI · Command palette</p></div>
+    <div class="node" style="max-width:420px;"><h4>CDN Edge</h4><p>Static tiles (PMTiles/COG) · WAF · cache-first delivery</p></div>
+    <div class="node" style="max-width:420px;"><h4>Observability</h4><p>OpenTelemetry · logs, metrics, traces · error tracking</p></div>
+  </div>
+  <div class="arrow-row">
+    <svg width="640" height="34"><defs><marker id="a1" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="320" y1="2" x2="320" y2="28" stroke="#2d7ab3" stroke-width="3" marker-end="url(#a1)"/></svg>
+    <span class="lbl">HTTPS · JWT (15 min) · refresh rotation</span>
+  </div>
+
+  <div class="layer">
+    <div class="node dark"><h4>BFF — Next.js API Routes</h4><p>Session validation · aggregation · thin endpoints only</p></div>
+    <div class="node dark"><h4>Core API — FastAPI</h4><p>Catalogue · projects · authz policy · search · connectors registry</p></div>
+    <div class="node"><h4>AI Gateway</h4><p>Provider-agnostic router · tool manifest · budgets · citation checker</p></div>
+  </div>
+  <div class="arrow-row">
+    <svg width="640" height="34"><defs><marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="320" y1="2" x2="320" y2="28" stroke="#2d7ab3" stroke-width="3" marker-end="url(#a2)"/></svg>
+    <span class="lbl">validated job specs · enqueue</span>
+  </div>
+
+  <div class="layer">
+    <div class="node"><h4>Job Queue (Redis-class)</h4><p>Priorities by plan · leases · dead-letter · progress events</p></div>
+    <div class="node dark"><h4>GIS Workers (containers)</h4><p>GDAL · Rasterio · GeoPandas · GRASS (subprocess) · OTB · scikit-learn</p></div>
+    <div class="node"><h4>Tile Service (TiTiler-class)</h4><p>COG → tiles on demand · overviews · cached at CDN</p></div>
+  </div>
+  <div class="arrow-row">
+    <svg width="640" height="34"><defs><marker id="a3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 z" fill="#2d7ab3"/></marker></defs><line x1="320" y1="2" x2="320" y2="28" stroke="#2d7ab3" stroke-width="3" marker-end="url(#a3)"/></svg>
+    <span class="lbl">read / write via least-privileged roles</span>
+  </div>
+
+  <div class="layer">
+    <div class="node"><h4>PostgreSQL + PostGIS</h4><p>Users · orgs · catalogue · jobs · notes · audit · billing · RLS</p></div>
+    <div class="node"><h4>Object Storage</h4><p>COGs · PMTiles · GeoParquet · uploads · exports (versioned)</p></div>
+    <div class="node"><h4>External Connectors</h4><p>CDSE STAC · NASA CMR/GIBS · USGS · WorldPop · Overture/OSM · CDS/ERA5</p></div>
+  </div>
+
+  <div style="margin-top:18px; font-size:18px; color:#5a7a96;">Iron rules: heavy GIS never on web tier · logical dataset IDs only (provider-independent connectors) · all egress from workers allow-listed.</div>
+</div>
+</body>
+</html>

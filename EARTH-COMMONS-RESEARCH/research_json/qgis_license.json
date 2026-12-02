@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://qgis.org/license",
+    "name": "GNU General Public License",
+    "snippet": "GNU GENERAL PUBLIC LICENSE ¶ Version 2, June 1991. GNU General Public License is intended to guarantee your freedom to share and change free software–to make ...",
+    "host_name": "qgis.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://docs.qgis.org/latest/en/docs/about/license/index.html",
+    "name": "Complying with Licenses",
+    "snippet": "QGIS is created and distributed under the GNU General Public License (GPL ) and the current documentation. License, Version 1.3 or any later version.",
+    "host_name": "docs.qgis.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://docs.qgis.org/latest/en/docs/about/license/GNU_GPL.html",
+    "name": "Appendix A: GNU General Public License",
+    "snippet": "QGIS Qt exception for GPL … following versions (both free and commercial): Qt/Non-commercial Windows, Qt/Windows, Qt/X11, Qt/Mac, and Qt/Embedded",
+    "host_name": "docs.qgis.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAEShQEBxCJF14k7PRv60a6H-jcj_wFo2x0noFYvbbo0BYTjnxtXDwHW3H1hOifJEeG67WjpQi63msudmFInDxDadv87aaCpufZkX8YnlrXdIH2pAjLinAyZDhlJeRJWr-wgpOhZPDzeZWdoN5VuWnxoEIl1pkunmVSHP1jpvdp2PSUOgwN5GvnE&gsessionid=0_z2Po3c3G-6tGPk4ad_t2v3J_yzV2s_G890TTf-LE7SFrOwbG4zoA",
+    "name": "Licensing requirements for QGIS plugins",
+    "snippet": "May 29, 2016 — QGIS is licensed under the GPL version 2 or greater . This license is provided with every copy of the QGIS and in the source code and is ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "May 29, 2016",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESXAHEIkXXmCe2Tdkrkm5GZydMa-uJToQfA3pnYqENKLpnKqJPOrSWFzJ1RaUFqAw2lz0TsC9PmSOx3C8_fnV31p0iYrhlDTlTndv_u5BPhLw0IJml0IiZk5mROnyC&gsessionid=0_z2Po3c3G-6tGPk4ad_t2v3J_yzV2s_G890TTf-LE7SFrOwbG4zoA",
+    "name": "QGIS",
+    "snippet": "Aug 14, 2019 — QGIS is released under the GNU General Public License ( GPL ). Developing QGIS under this license means that you can inspect and modify the source ... Read more",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Aug 14, 2019",
+    "favicon": ""
+  }
+]

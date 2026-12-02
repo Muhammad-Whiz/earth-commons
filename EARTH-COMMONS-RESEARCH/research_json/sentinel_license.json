@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2",
+    "name": "Sentinel-2",
+    "snippet": "Sentinel data products are made available systematically and free of charge to all data users including the general public, scientific and commercial users. Read more",
+    "host_name": "dataspace.copernicus.eu",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.reddit.com/r/gis/comments/1hbz4s5/commercial_use_of_sentinel_2_satellite_images",
+    "name": "Commercial use of Sentinel 2 satellite images : r/gis",
+    "snippet": "Sentinel data is available on a free, full and open basis through the Copernicus Data Space Ecosystem",
+    "host_name": "www.reddit.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.copernicus.eu/en/access-data/copyright-and-licences",
+    "name": "Copyright and licences",
+    "snippet": "This Licence on Use and Management of the Copernicus Trade Marks gives to interested parties the necessary rights to use the trade mark in their activities in ... Read more",
+    "host_name": "www.copernicus.eu",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZQHEIkXX1qi2jXmG3ZCD2_Ze1ToIHOwK229knLWouy9ANh_YWRjAx4KMI-eRltb2xI1c7V-lVnlo9mItomDXEch9O8_ryC5nH6f7D0GtKSqSSsHgn35MYoCZri5Tjreh9Ylb5Ue-&gsessionid=nnHV51SYolOcH6-OC3dDNWpn054UU0A7Rv2o43LZPOF0iCcKlormuA",
+    "name": "Access to data",
+    "snippet": "The CDSE portal currently offers access to reference products for Sentinel 1, 2 , 3 and 5P and the Copernicus Contributing Missions. The CDSE includes ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESdgHEIkXXFrv7z5KORuyf7ha1u6BcVI9j9q4iK8lv2vJY4qSNpVXvgk3ntVQvVeCarUyJ6M0X5q5L-4_5SZJ6AxPjSmdNFddaRPAnza_OUB5LanwWT3EkvmOYgZMCbk_Flc5kHt5Oeh8kCg27beJkX8hb3UvPwQw&gsessionid=nnHV51SYolOcH6-OC3dDNWpn054UU0A7Rv2o43LZPOF0iCcKlormuA",
+    "name": "Sentinel-2 Guide: Is It Free? License, Bands, Resolution",
+    "snippet": "Oct 27, 2026 — Is Sentinel-2 data free? Yes, under the Copernicus license, commercial use included . Its 13 bands (no thermal band), 10 m resolution, ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Oct 27, 2026",
+    "favicon": ""
+  }
+]

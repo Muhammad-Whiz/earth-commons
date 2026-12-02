@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://www.esri.com/en-us/arcgis/products/arcgis-online/buy",
+    "name": "ArcGIS Online Pricing & Licensing Options",
+    "snippet": "The Creator user type includes an ArcGIS Pro Basic license, providing core functionality. The Professional user type includes an ArcGIS Pro Standard license,",
+    "host_name": "www.esri.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.esri.com/en-us/arcgis/products/user-types/explore/professional",
+    "name": "Professional User Type License | Advanced Editing & Data",
+    "snippet": "License the Professional user type to perform advanced editing and data management. Find the right user types . Online pricing Self-hosted geospatial ...",
+    "host_name": "www.esri.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://pro.arcgis.com/en/pro-app/3.5/get-started/licensing-arcgis-pro.htm",
+    "name": "ArcGIS Pro license types",
+    "snippet": "ArcGIS Pro offers three types of license : Named User, Single Use, and Concurrent Use. Named User is the default.",
+    "host_name": "pro.arcgis.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESggEBxCJF19hk9Dfq6igg85BByzLEYuILACnZbjfMy56sn0HsIjtwx73kmQGDfu8G8PYb65hTofh1Tnxlx_PKtMGm4_Z1vof-jrA4UF-ZdQyzmW0CG31VlWhRiOBYtrc4ggOisWZba_szsx-zWZBFtYUjaEfn3fgggZD1HLPzRZ2cfa4B&gsessionid=hZIBAsAzMi6UJ7I1xVInAIasxt3n-lNQCDYzn-GhQmf1Kjw761S7mw",
+    "name": "ArcGIS Pro licensing",
+    "snippet": "The Creator user type is automatically assigned an ArcGIS Pro Basic license. The level of the add-on license matches the ArcGIS Desktop license level. For ... Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESdgHEIkXXM-OJ5mXxsuXd-z2fmTXNu603Y3RDoyhQM-xAyWbqBdOpm56agagbw06N7TfCqfKjnB32ZIrtLl9FxvFZ3iCRqycRqcSxURgaATT1AFoKkl_AHXyIL8WNJAAicJJeLsWLodw7zlVN7Qkc3gWCo6vmpME&gsessionid=hZIBAsAzMi6UJ7I1xVInAIasxt3n-lNQCDYzn-GhQmf1Kjw761S7mw",
+    "name": "ArcGIS Pro Pricing & Licensing Options",
+    "snippet": "Explore pricing options for ArcGIS Pro , which is included in user types for ArcGIS Online (SaaS) or ArcGIS Enterprise (self-hosted).",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "url": "https://www.maplibre.org/maplibre-gl-js/docs/guides/large-data",
+    "name": "Tips for Large GeoJSON Datasets - MapLibre GL JS",
+    "snippet": "For improved performance in MapLibre , it's advisable to load your GeoJSON data from a data URL rather than embedding it directly in your JavaScript code. This ... Read more",
+    "host_name": "www.maplibre.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.maplibre.org/maplibre-gl-js/docs/plugins",
+    "name": "Plugins - MapLibre GL JS",
+    "snippet": "maplibre-preload - A tiny zero-configuration plugin for preloading tiles and smoothen the experience when using targeted movements in MapLibre GL JS. maplibre- ... Read more",
+    "host_name": "www.maplibre.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/maplibre/maplibre-gl-js/issues/116",
+    "name": "Strategy for tile-prefetching during camera-movement #116",
+    "snippet": "We often use flyTo, but maplibre doesn't seem to be smart enough to prefetch tiles along the animation path. The same is true for user mouse-movement (pan ...",
+    "host_name": "github.com",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESkQEBxCJF1ze8TtXzaHp_o7zvwxjJVQSAMhO7dGQ-Qxr8paifG3bVECdEJocplODQ2nLV_JOK_W1iU-sBGI9JlgLIo-PrBz4x-mJg5gZMqwT_Yap4Vzmv3VqjoNp-r0IiYtYPDsZeFUxTxnNuuIuzbpT4xW9AFMpHENuWwvFLfezF6gUR-aP5hhwJHXw4daMFRNWt&gsessionid=K0M60j5EYG3-aunFXqZu66R56HM1aC_Ij169ixqzFp6kHF2dEY7JLQ",
+    "name": "Animate a point along a route - MapLibre GL JS",
+    "snippet": "Use Turf to smoothly animate a point along the distance of a line . MapLibre | OpenFreeMap © OpenMapTiles Data from OpenStreetMap. Read more",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESgwEBxCJF109If_rJDS2y0pIoRnmS2tvhkhZMXYmxBC9lRGhnJlI1YTifCOD__9r-RHUL3Kzz10U01ne6FODDRQKGLaxMkJR4zAuS9YQh4WZ1XP-VVtxvgycSSjZd4FTy5i-NUp_Ex4Q8tW9eSObHWNeT2z3L6jgHxuX4zhkAoXqrYMNoiw&gsessionid=K0M60j5EYG3-aunFXqZu66R56HM1aC_Ij169ixqzFp6kHF2dEY7JLQ",
+    "name": "Time Sliders for Earth Observation Web Maps: A Guide | Bathyl",
+    "snippet": "Feb 12, 2026 — Build time sliders for Earth observation web maps : temporal data models, MapLibre and deck.gl patterns, tile prefetching, and avoiding ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Feb 12, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESkwEBxCJF10m_aVKr39eQqHfwzCorM0dMqpTPe45TLRCvG6xQui4MV0knm0nfP7t1k_l6MUJxUcoeIKvsgo9wnvtbPg8y_5RIA03BTeCGqYiDu_rqWILZBH5k1PGbLOVkigsgZzT8ZdV-qa5b5eg1z6SAP6zzk9XgxuFX0bLCGMwEt011xT2x39yo7Vmc1TropXab_yw&gsessionid=K0M60j5EYG3-aunFXqZu66R56HM1aC_Ij169ixqzFp6kHF2dEY7JLQ",
+    "name": "Add an animated icon to the map - MapLibre GL JS",
+    "snippet": "Add an animated icon to the map that was generated at runtime with the Canvas API . If performance is important, consider using a plugin that draws the icon ... Read more",
+    "host_name": "www.google.com",
+    "rank": 5,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESqQEBxCJF1_jnjF3HzJsGH-yYoltdNPiR0ytVCmwjimhUq4Zq5IByJhI8W_QxQTu7PRY5OZTKXZtI4Jd-uxi7E542KxJaTvHfB3Hcwpn-Y7adXsZ0gZGknszgr1Jg54f9DEQlKmW79irfoFXiaX_2FdRZAG9Ji99PVSR86FcyWeUH-DDhIgJXMbReLdw2cr1Kbxw02vNxRQ4hIOC8xy6s0apmKa1Mk5ZMxNYv&gsessionid=K0M60j5EYG3-aunFXqZu66R56HM1aC_Ij169ixqzFp6kHF2dEY7JLQ",
+    "name": "Writing Animations in MapLibre: Implementing a Blinking",
+    "snippet": "This article walks through how blinking animations are implemented in MapLibre using React . Core Animation Model in MapLibre. Read more",
+    "host_name": "www.google.com",
+    "rank": 6,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESfQHEIkXXIBhTg8H45vKFk61NZ73hzxOXhJAo2DBmeWChY5WjfixGYXzeaIj5COfoQaL4we946K5hwPAbJnI4Kj8InhOj_u1yk1ZOovTri-KH-ADwbwAN3GEqnMJI_PrYXT_hwl5mx74oIQ_D9tcYnOWCCx2RXdG0mufY1eDt&gsessionid=K0M60j5EYG3-aunFXqZu66R56HM1aC_Ij169ixqzFp6kHF2dEY7JLQ",
+    "name": "Animate a map through time | Documentation - Learn ArcGIS",
+    "snippet": "On the time slider, click and hold the middle of the visible time span . Drag it along the time slider to preview a smoother version of your animation. Note ... Read more",
+    "host_name": "www.google.com",
+    "rank": 7,
+    "date": "",
+    "favicon": ""
+  }
+]

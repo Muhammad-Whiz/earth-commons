@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://geoserver.org/license",
+    "name": "GeoServer License",
+    "snippet": "\"GeoServer\" means the GeoServer software licensed under version 2 or any later version of the GPL, or a work based on such software and licensed under the GPL. Read more",
+    "host_name": "geoserver.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/geoserver/geoserver/blob/main/LICENSE.md",
+    "name": "geoserver/LICENSE.md at main",
+    "snippet": "GeoServer is distributed under the GNU General Public License Version 2.0 license : GeoServer, This program is free software; Current email is info@osgeo.org. ...",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://docs-archive.geoserver.org/2.19.x/en/user/introduction/license.html",
+    "name": "License — GeoServer 2.19.x User Manual",
+    "snippet": "GeoServer is free software and is licensed under the GNU General Public License … either version 2 of the License , licensed under the Apache License Version 2.0",
+    "host_name": "docs-archive.geoserver.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESfwHEIkXXEPEp7sS5_l964XAWXsfNyjrSuuRkib2UFzPBAvpB-shfE6yXB-8Pd7hrCq1-dEJKONRcN9EAlHXIrckMRkYyVIDlzZHppdWugeTknI0KvMrs00bmsfJ7JGfD05-L53FKSjChrLaubrFwok1xs2oj7TgvOOUq2KZ0RGY&gsessionid=VyDt7pD-4IfPjPYWCwxatt5q-k2xZ-ZJHg69GMuXatNCtEm8TMB-pA",
+    "name": "geoserver-cloud/LICENSE.txt at main",
+    "snippet": "GeoServer is distributed under the GNU General Public License Version 2.0 license : GeoServer, This license allows the Software Program to be used with Products ...",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESgAEBxCJF16f8oM5vbzd8jlwVub0D4CDJW93tAFRMHqu_dENKXnwTRpXLHCamDuVlrRsq5JY3oslg_oA4wWQmmQ_bTucr2oZB1F0fGPrHTLY31atoF7SfzaY13FE4_N96Jpx30D7zWVWvz-HyYTrwhpcesuW9rKRZi1TQ4Xq6KlcEqQ&gsessionid=VyDt7pD-4IfPjPYWCwxatt5q-k2xZ-ZJHg69GMuXatNCtEm8TMB-pA",
+    "name": "GeoServer",
+    "snippet": "GeoServer is a server for sharing geospatial data, designed for interactive use, and capable of publishing data from any major spatial data source. GNU GPL v2",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "",
+    "favicon": ""
+  }
+]

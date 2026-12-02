@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://gdal.org/en/stable/license.html",
+    "name": "License — GDAL documentation",
+    "snippet": "In general, the GDAL /OGR source code is licensed under the MIT license , whose terms are: Permission is hereby granted, free of charge, to any person obtaining a ... Read more",
+    "host_name": "gdal.org",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://github.com/OSGeo/gdal/blob/master/LICENSE.TXT",
+    "name": "gdal/LICENSE.TXT at master · OSGeo/gdal",
+    "snippet": "GDAL is an open source MIT licensed translator library for raster and vector geospatial data formats. as official government material.",
+    "host_name": "github.com",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://gdal.org",
+    "name": "GDAL — GDAL documentation",
+    "snippet": "GDAL is a translator library for raster and vector geospatial data formats that is released under an MIT style Open Source License by the Open Source Geospatial ... Read more",
+    "host_name": "gdal.org",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESZQHEIkXXGnOdNaMinnaUWY0y4NbwBKqotrzbCbnIr7SvwsQrAIyjIXQt9It29HxBIAbt_reo-rK--nI4kfxSNykWbYQd7afiITdH3EAloF89ZL0FkPnhJ2WGSYoaHTQzoJHHoN8O&gsessionid=lKOuMDlAKUd1yfa2Q93INxkR3OB0dHD5z8dk92fSWp9f3cgoTKiRaw",
+    "name": "MIT License",
+    "snippet": "The X11 License , also known as the MIT /X Consortium License , is a variation on the MIT license , most known for its usage by the X Consortium.",
+    "host_name": "www.google.com",
+    "rank": 3,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESbAHEIkXXi0s4OK3XvxqpDpHEBVY3hSjmLdbNzuqo1uBDGWTBAzx4MD_CJJZL1-VW8OS4as_Z4kvIeGb1yfB8vbAenLs7CueGG7mQnoWKuwatAvVT5LBYKA8gFEguPbKGBiNwhfI0G4ZP0mA8OQ&gsessionid=lKOuMDlAKUd1yfa2Q93INxkR3OB0dHD5z8dk92fSWp9f3cgoTKiRaw",
+    "name": "License of gdal-swift · Issue #13",
+    "snippet": "May 20, 2026 — gdal -swift is released under the MIT License . licenses of the bundled GDAL (3.5.3) binaries, which are both MIT / X11 -style. licensing ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "May 20, 2026",
+    "favicon": ""
+  }
+]

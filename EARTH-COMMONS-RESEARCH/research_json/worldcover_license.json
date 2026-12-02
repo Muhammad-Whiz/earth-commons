@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://developers.google.com/earth-engine/datasets/catalog/ESA_WorldCover_v200",
+    "name": "ESA WorldCover 10m v200 | Earth Engine Data Catalog",
+    "snippet": "The ESA WorldCover 10 m 2021 product offers a global land cover. The terms of use for this dataset are CC-BY-4.0 . CC-BY-4.0",
+    "host_name": "developers.google.com",
+    "rank": 0,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://esa-worldcover.org/en/data-access",
+    "name": "DATA | WORLDCOVER",
+    "snippet": "The ESA WorldCover product is provided free of charge, without restriction of use. For the full license information see the Creative Commons Attribution 4.0 ... Read more",
+    "host_name": "esa-worldcover.org",
+    "rank": 1,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://cmr.earthdata.nasa.gov/search/concepts/C2655129129-FEDEO.html",
+    "name": "ESA WorldCover 10 meter Land Cover Map 2020 - CMR Search",
+    "snippet": "ESA WorldCover products are available on a free basis for the general public . Licence found at https://creativecommons.org/licenses/by/4.0/.",
+    "host_name": "cmr.earthdata.nasa.gov",
+    "rank": 2,
+    "date": "",
+    "favicon": ""
+  },
+  {
+    "url": "https://docs.planet.com/data/public-data/other-datasets/esa-worldcover",
+    "name": "ESA WorldCover | Planet Documentation",
+    "snippet": "Oct 7, 2026 — The ESA WorldCover product provides global land cover maps for 2020 and 2021 . 10m Annual Land Use Land Cover (9-class) for 2020 and 2021. ...",
+    "host_name": "docs.planet.com",
+    "rank": 3,
+    "date": "Oct 7, 2026",
+    "favicon": ""
+  },
+  {
+    "url": "https://www.google.com/goto?url=CAESXwHEIkXXyTMwRWSj8iyu1Wz7phZ8FR9rlZSdMo-66-w-bTu87nvRWDP-p4F4TdPZyRbfc660lywo-vlDwcSEIPA2V219j6OOIRhvsht7a88y_imvMY3nhK1zda9WXsMY&gsessionid=oNcO689Zw_aFn21oa4jAt-zyb-woRpv_jt7AJLlHjyNXlUkNcN4zPA",
+    "name": "ESA WorldCover 10 m 2021 v200",
+    "snippet": "Oct 28, 2022 — License cc-by-4.0 . Attribution license allows re-distribution and re-use of a licensed work on the condition that the creator is appropriately ...",
+    "host_name": "www.google.com",
+    "rank": 4,
+    "date": "Oct 28, 2022",
+    "favicon": ""
+  }
+]

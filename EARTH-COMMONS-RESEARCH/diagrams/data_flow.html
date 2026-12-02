@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, Helvetica, sans-serif; }
+  body { background:#f5f8fc; padding:24px; }
+  .canvas { width:1300px; background:#f5f8fc; padding:28px; }
+  .flow { display:flex; align-items:stretch; gap:0; margin-bottom:26px; }
+  .step { flex:1; border:2px solid #1a4a7a; border-radius:10px; background:#e4ecf5; padding:14px 14px; position:relative; }
+  .step h4 { font-size:23px; color:#142840; margin-bottom:6px; }
+  .step p { font-size:17.5px; color:#5a7a96; line-height:1.35; }
+  .chev { width:54px; display:flex; align-items:center; justify-content:center; }
+  .title { font-size:28px; font-weight:bold; color:#142840; margin-bottom:22px; }
+  .sub { font-size:20px; font-weight:bold; color:#1a4a7a; margin:18px 0 12px; }
+  .guards { display:flex; gap:14px; }
+  .guard { flex:1; border:2px dashed #2d7ab3; border-radius:10px; padding:12px 14px; background:#ffffff; }
+  .guard h5 { font-size:19px; color:#142840; margin-bottom:4px; }
+  .guard p { font-size:16.5px; color:#5a7a96; line-height:1.35; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="title">GIS Processing & Data Flow — request to provenance-registered result</div>
+
+  <div class="sub">A. Dataset ingestion (one-time / scheduled)</div>
+  <div class="flow">
+    <div class="step"><h4>1. Connector</h4><p>discover() · describe() · licence_info() from provider (CDSE, NASA, USGS, Overture...)</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="c1" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#c1)"/></svg></div>
+    <div class="step"><h4>2. Validate</h4><p>GDAL open test · CRS detect · size/complexity caps · licence gate (CI-enforced)</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="c2" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#c2)"/></svg></div>
+    <div class="step"><h4>3. Transform</h4><p>COG (raster) · PMTiles/GeoParquet (vector) · overviews built · checksums</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="c3" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#c3)"/></svg></div>
+    <div class="step"><h4>4. Register</h4><p>dataset_versions row · storage URI · attribution text · gap notes · STAC entry</p></div>
+  </div>
+
+  <div class="sub">B. Analysis job lifecycle (zonal stats, models, reports)</div>
+  <div class="flow">
+    <div class="step"><h4>1. Submit</h4><p>validated JSON spec · idempotency key · quota check per plan</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="d1" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#d1)"/></svg></div>
+    <div class="step"><h4>2. Queue</h4><p>Redis-class queue · priority by plan · leases · retries ×2</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="d2" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#d2)"/></svg></div>
+    <div class="step"><h4>3. Execute</h4><p>worker container · egress allow-list · inputs by checksum · GRASS/OTB/Python</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="d3" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#d3)"/></svg></div>
+    <div class="step"><h4>4. Result</h4><p>outputs → object storage · tiles on demand · websocket + webhook notify</p></div>
+    <div class="chev"><svg width="40" height="24"><defs><marker id="d4" markerWidth="12" markerHeight="12" refX="10" refY="4" orient="auto"><path d="M0,0 L11,4 L0,8 z" fill="#2d7ab3"/></marker></defs><line x1="2" y1="12" x2="34" y2="12" stroke="#2d7ab3" stroke-width="4" marker-end="url(#d4)"/></svg></div>
+    <div class="step"><h4>5. Provenance</h4><p>inputs+versions+params+user+time → provenance graph · re-run enabled</p></div>
+  </div>
+
+  <div class="sub">C. Cross-cutting guarantees</div>
+  <div class="guards">
+    <div class="guard"><h5>Attribution always</h5><p>Connector licence metadata renders on maps & exports automatically.</p></div>
+    <div class="guard"><h5>Honest gaps</h5><p>Missing coverage is displayed, never invented.</p></div>
+    <div class="guard"><h5>Output labelling</h5><p>Observation / reconstruction / model output / scenario — enforced by renderer.</p></div>
+    <div class="guard"><h5>Audit</h5><p>Every job &amp; AI action appended to immutable audit log.</p></div>
+  </div>
+</div>
+</body>
+</html>
