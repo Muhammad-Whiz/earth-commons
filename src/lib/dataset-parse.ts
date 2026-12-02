@@ -3,6 +3,14 @@
  * datasets. The client only reads the raw file text; ALL validation and
  * normalization happens here so the stored FeatureCollection is trustworthy.
  *
+ * Shapefile contract (honest, enforced): the upload is a zip archive that must
+ * contain at least one .shp (with its .shx and .dbf sidecars; a .prj is
+ * honored when present). The zip is decoded server-side with shpjs and the
+ * resulting features run through the exact same geometry validation as
+ * GeoJSON, so a stored shapefile dataset is indistinguishable from a stored
+ * GeoJSON one downstream (Atlas layer, GIS LAB). GeoPackage (.gpkg) is NOT
+ * supported yet and is rejected with an honest message.
+ *
  * CSV contract (honest, enforced): the file must include a latitude and a
  * longitude column. Accepted header aliases:
  *   lat: lat, latitude, y, lat_dd
@@ -15,7 +23,9 @@
 import { ensureProjectDatasetTables } from '@/lib/db-bootstrap'
 
 // ---- caps (mirrored by the API zod schema; the parse layer enforces again) ----
-export const DATASET_MAX_CHARS = 3_000_000 // ~3 MB of text per upload
+export const DATASET_MAX_CHARS = 3_000_000 // ~3 MB of text per upload (geojson/csv)
+export const DATASET_MAX_SHAPEFILE_BYTES = 6_000_000 // ~6 MB decoded zip per upload
+export const DATASET_MAX_CONTENT_CHARS = 8_000_000 // request cap: base64 of a 6 MB zip is exactly 8,000,000 chars
 export const DATASET_MAX_FEATURES = 20_000 // features stored per dataset
 export const DATASET_MAX_COLUMNS = 40 // property/column names kept in metadata
 export const DATASET_MAX_NAME = 120
@@ -278,8 +288,84 @@ function finalizeFC(
  }
 }
 
-export function parseDatasetUpload(format: 'geojson' | 'csv', content: string): ParseResult {
+// strip an optional data URL prefix before base64 decoding (defensive: the
+// client sends bare base64, but a pasted data URL should still work)
+function decodeBase64(content: string): Buffer {
+ let b64 = content.trim()
+ const comma = b64.indexOf(',')
+ if (b64.startsWith('data:') && comma >= 0) b64 = b64.slice(comma + 1)
+ b64 = b64.replace(/\s+/g, '')
+ if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) {
+  throw new Error('Shapefile upload invalid: the file content is not base64 (expected a zipped shapefile read as binary)')
+ }
+ let buf: Buffer
+ try {
+  buf = Buffer.from(b64, 'base64')
+ } catch {
+  throw new Error('Shapefile upload invalid: the base64 payload could not be decoded')
+ }
+ if (buf.length === 0) {
+  throw new Error('Shapefile upload invalid: decoded payload is empty')
+ }
+ if (buf.length > DATASET_MAX_SHAPEFILE_BYTES) {
+  throw new Error(`Shapefile too large: the decoded zip is ${buf.length} bytes, the cap is ${DATASET_MAX_SHAPEFILE_BYTES} bytes. Split the archive or simplify the geometries.`)
+ }
+ // zip structure validation BEFORE the shapefile parser: a garbage buffer with
+ // PK magic can hang the unzip loop, so require a real End of Central Directory
+ // record, a sane central directory, and at least one .shp entry
+ if (!(buf[0] === 0x50 && buf[1] === 0x4b)) {
+  throw new Error('Shapefile upload invalid: this is not a zip archive (missing PK magic). A shapefile upload must be the .zip containing .shp/.shx/.dbf, not the bare .shp')
+ }
+ const minEocd = Math.max(0, buf.length - 66_000)
+ let eocd = -1
+ for (let i = buf.length - 22; i >= minEocd; i--) {
+  if (buf[i] === 0x50 && buf[i + 1] === 0x4b && buf[i + 2] === 0x05 && buf[i + 3] === 0x06) {
+   eocd = i
+   break
+  }
+ }
+ if (eocd < 0) {
+  throw new Error('Shapefile upload invalid: the zip has no End of Central Directory record, so it is truncated or corrupt. Re-create the archive and try again')
+ }
+ const entryCount = buf.readUInt16LE(eocd + 10)
+ const cdSize = buf.readUInt32LE(eocd + 12)
+ const cdOffset = buf.readUInt32LE(eocd + 16)
+ if (entryCount === 0 || cdOffset + cdSize > buf.length || entryCount * 46 > cdSize + 22) {
+  throw new Error('Shapefile upload invalid: the zip central directory is corrupt (entry table does not match the archive)')
+ }
+ const cd = buf.subarray(cdOffset, cdOffset + cdSize)
+ if (cd.indexOf(Buffer.from('.shp')) < 0) {
+  throw new Error('Shapefile upload invalid: the zip contains no .shp entry. Pack the .shp together with its .shx and .dbf sidecars (a .prj is honored when present)')
+ }
+ return buf
+}
+
+async function shapefileZipToFC(content: string): Promise<ParseResult> {
+ const buf = decodeBase64(content)
+ let shaped: unknown
+ try {
+  const mod = await import('shpjs')
+  const shp = (typeof mod.default === 'function' ? mod.default : (mod as unknown)) as (b: Buffer) => Promise<unknown>
+  shaped = await shp(buf)
+ } catch (e) {
+  const msg = e instanceof Error ? e.message : String(e)
+  throw new Error(`Shapefile parse failed: ${msg}. The zip must contain a .shp with its .shx and .dbf sidecars (a .prj is honored when present)`)
+ }
+ // shpjs returns a FeatureCollection for a single layer, or an array of
+ // FeatureCollections when the zip holds several .shp files: merge honestly
+ if (Array.isArray(shaped)) {
+  const merged = shaped.flatMap((fc) => (fc && typeof fc === 'object' && Array.isArray((fc as { features?: unknown }).features) ? (fc as { features: unknown[] }).features : []))
+  if (merged.length === 0) {
+   throw new Error('Shapefile parse failed: the zip contained shapefile layers but none produced features')
+  }
+  return geojsonToFC({ type: 'FeatureCollection', features: merged })
+ }
+ return geojsonToFC(shaped)
+}
+
+export async function parseDatasetUpload(format: 'geojson' | 'csv' | 'shapefile', content: string): Promise<ParseResult> {
  if (format === 'csv') return csvToFC(content)
+ if (format === 'shapefile') return shapefileZipToFC(content)
  let raw: unknown
  try {
   raw = JSON.parse(content)

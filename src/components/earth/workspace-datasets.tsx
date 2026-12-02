@@ -2,10 +2,10 @@
 
 /**
  * V3 Phase 11 data depth: the Workspace Datasets tab.
- * Drag-drop CSV/GeoJSON upload (validated server-side, stored in the DB),
- * dataset list with honest metadata (feature count, rejected rows, columns,
- * size), and handoffs: View in Atlas (dataset becomes a map layer) and
- * Send to GIS LAB (loads the dataset into input slot A).
+ * Drag-drop CSV/GeoJSON/zipped-shapefile upload (validated server-side, stored
+ * in the DB), dataset list with honest metadata (feature count, rejected rows,
+ * columns, size), and handoffs: View in Atlas (dataset becomes a map layer)
+ * and Send to GIS LAB (loads the dataset into input slot A).
  */
 
 import { useCallback, useRef, useState } from 'react'
@@ -42,6 +42,7 @@ interface CollabProject {
 }
 
 const MAX_FILE_BYTES = 3_000_000
+const MAX_ZIP_BYTES = 6_000_000 // shapefile zip cap (decoded size is re-checked server-side)
 
 function humanSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -83,7 +84,7 @@ export function WorkspaceDatasets() {
   })
 
   const upload = useMutation({
-    mutationFn: async (args: { fileName: string; format: 'geojson' | 'csv'; content: string }) => {
+    mutationFn: async (args: { fileName: string; format: 'geojson' | 'csv' | 'shapefile'; content: string }) => {
       return api<{ dataset: DatasetMeta; note: string | null }>('/api/datasets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -113,22 +114,38 @@ export function WorkspaceDatasets() {
       const file = files?.[0]
       if (!file) return
       const lower = file.name.toLowerCase()
-      const format: 'geojson' | 'csv' = lower.endsWith('.csv') ? 'csv' : 'geojson'
-      if (!lower.endsWith('.csv') && !lower.endsWith('.geojson') && !lower.endsWith('.json')) {
-        setUploadErr('Unsupported file type: upload a .geojson, .json (GeoJSON) or .csv file')
+      if (lower.endsWith('.gpkg')) {
+        setUploadErr('GeoPackage (.gpkg) is not supported yet: upload a zipped shapefile (.zip with .shp/.shx/.dbf), a .geojson or a .csv')
         return
       }
-      if (file.size > MAX_FILE_BYTES) {
-        setUploadErr(`File is ${humanSize(file.size)}, the upload cap is about 3 MB. Split the file or simplify the geometries.`)
+      const isZip = lower.endsWith('.zip')
+      const isText = lower.endsWith('.csv') || lower.endsWith('.geojson') || lower.endsWith('.json')
+      if (!isZip && !isText) {
+        setUploadErr('Unsupported file type: upload a .geojson, .json (GeoJSON), .csv file or a .zip containing a shapefile (.shp/.shx/.dbf)')
+        return
+      }
+      if (file.size > (isZip ? MAX_ZIP_BYTES : MAX_FILE_BYTES)) {
+        setUploadErr(`File is ${humanSize(file.size)}, the upload cap is ${humanSize(isZip ? MAX_ZIP_BYTES : MAX_FILE_BYTES)}${isZip ? ' for a shapefile zip' : ''}. Split the file or simplify the geometries.`)
         return
       }
       const reader = new FileReader()
       reader.onload = () => {
-        const content = String(reader.result ?? '')
-        upload.mutate({ fileName: file.name, format, content })
+        if (isZip) {
+          // data URL: data:application/zip;base64,XXXX -> bare base64 for the API
+          const result = String(reader.result ?? '')
+          const content = result.slice(result.indexOf(',') + 1)
+          if (!content) {
+            setUploadErr('Could not read the zip locally (empty base64 payload)')
+            return
+          }
+          upload.mutate({ fileName: file.name, format: 'shapefile', content })
+        } else {
+          upload.mutate({ fileName: file.name, format: lower.endsWith('.csv') ? 'csv' : 'geojson', content: String(reader.result ?? '') })
+        }
       }
       reader.onerror = () => setUploadErr('Could not read the file locally (FileReader error)')
-      reader.readAsText(file)
+      if (isZip) reader.readAsDataURL(file)
+      else reader.readAsText(file)
     },
     [upload],
   )
@@ -171,7 +188,7 @@ export function WorkspaceDatasets() {
       <Card className="border-dashed">
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
           <Database className="h-8 w-8 mx-auto mb-2 text-primary/60" />
-          Sign in to upload CSV or GeoJSON datasets, render them as Atlas layers and run GIS LAB operations on them.
+          Sign in to upload CSV, GeoJSON or zipped shapefile datasets, render them as Atlas layers and run GIS LAB operations on them.
         </CardContent>
       </Card>
     )
@@ -187,7 +204,7 @@ export function WorkspaceDatasets() {
           <div className="flex items-center gap-2">
             <Upload className="h-4 w-4 text-primary" />
             <p className="text-sm font-semibold">Upload a dataset</p>
-            <span className="text-xs text-muted-foreground ml-auto">max 3 MB, 20,000 features, validated server-side</span>
+            <span className="text-xs text-muted-foreground ml-auto">max 3 MB text / 6 MB shapefile zip, 20,000 features, validated server-side</span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <Input
@@ -242,16 +259,16 @@ export function WorkspaceDatasets() {
               </span>
             ) : (
               <>
-                <p>Drag and drop a <span className="font-medium">.geojson</span>, <span className="font-medium">.json</span> or <span className="font-medium">.csv</span> file here, or click to pick one.</p>
+                <p>Drag and drop a <span className="font-medium">.geojson</span>, <span className="font-medium">.json</span>, <span className="font-medium">.csv</span> or a zipped <span className="font-medium">shapefile (.zip)</span> here, or click to pick one.</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  CSV files must include latitude and longitude columns (lat / latitude / y and lon / lng / longitude / x); every row becomes a map point. GeoJSON features are validated coordinate-by-coordinate.
+                  CSV files must include latitude and longitude columns (lat / latitude / y and lon / lng / longitude / x); every row becomes a map point. GeoJSON features are validated coordinate-by-coordinate. Shapefile zips must contain a .shp with its .shx and .dbf sidecars (.prj honored when present); GeoPackage .gpkg is not supported yet.
                 </p>
               </>
             )}
             <input
               ref={fileRef}
               type="file"
-              accept=".geojson,.json,.csv"
+              accept=".geojson,.json,.csv,.zip"
               className="hidden"
               onChange={(e) => {
                 handleFiles(e.target.files)
@@ -279,7 +296,7 @@ export function WorkspaceDatasets() {
       ) : datasets.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            No datasets yet. Upload a GeoJSON or CSV above: it is stored in the database, can be rendered as an Atlas layer and analyzed in GIS LAB.
+            No datasets yet. Upload a GeoJSON, CSV or zipped shapefile above: it is stored in the database, can be rendered as an Atlas layer and analyzed in GIS LAB.
           </CardContent>
         </Card>
       ) : (

@@ -1,0 +1,7 @@
+.env
+.env.*
+COC-SECRETS.local.md
+*.log
+db/
+tool-results/
+.git/
