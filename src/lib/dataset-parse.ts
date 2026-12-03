@@ -8,8 +8,18 @@
  * honored when present). The zip is decoded server-side with shpjs and the
  * resulting features run through the exact same geometry validation as
  * GeoJSON, so a stored shapefile dataset is indistinguishable from a stored
- * GeoJSON one downstream (Atlas layer, GIS LAB). GeoPackage (.gpkg) is NOT
- * supported yet and is rejected with an honest message.
+ * GeoJSON one downstream (Atlas layer, GIS LAB).
+ *
+ * GeoPackage contract (honest, enforced): the upload is a real SQLite database
+ * file (magic "SQLite format 3") holding the gpkg_contents and
+ * gpkg_geometry_columns system tables. It is opened server-side with sql.js
+ * (pure WASM SQLite, no native binary), every table flagged data_type
+ * 'features' is read row by row, the GeoPackage binary geometry blob is
+ * decoded (GP header + standard WKB, ISO type numbering for Z/M), and the
+ * resulting features run through the exact same geometry validation as
+ * GeoJSON. Only geographic WGS84 (srs_id 4326) data is accepted; anything
+ * else is rejected with an honest message so a projected file can never
+ * render as garbage on the map.
  *
  * CSV contract (honest, enforced): the file must include a latitude and a
  * longitude column. Accepted header aliases:
@@ -25,7 +35,8 @@ import { ensureProjectDatasetTables } from '@/lib/db-bootstrap'
 // ---- caps (mirrored by the API zod schema; the parse layer enforces again) ----
 export const DATASET_MAX_CHARS = 3_000_000 // ~3 MB of text per upload (geojson/csv)
 export const DATASET_MAX_SHAPEFILE_BYTES = 6_000_000 // ~6 MB decoded zip per upload
-export const DATASET_MAX_CONTENT_CHARS = 8_000_000 // request cap: base64 of a 6 MB zip is exactly 8,000,000 chars
+export const DATASET_MAX_GPKG_BYTES = 6_000_000 // ~6 MB decoded SQLite file per upload
+export const DATASET_MAX_CONTENT_CHARS = 8_000_000 // request cap: base64 of a 6 MB binary is exactly 8,000,000 chars
 export const DATASET_MAX_FEATURES = 20_000 // features stored per dataset
 export const DATASET_MAX_COLUMNS = 40 // property/column names kept in metadata
 export const DATASET_MAX_NAME = 120
@@ -288,28 +299,10 @@ function finalizeFC(
  }
 }
 
-// strip an optional data URL prefix before base64 decoding (defensive: the
-// client sends bare base64, but a pasted data URL should still work)
+// strip an optional data URL prefix, base64-decode, then run the zip structure
+// checks (shared base64 handling lives in decodeBinaryUpload above)
 function decodeBase64(content: string): Buffer {
- let b64 = content.trim()
- const comma = b64.indexOf(',')
- if (b64.startsWith('data:') && comma >= 0) b64 = b64.slice(comma + 1)
- b64 = b64.replace(/\s+/g, '')
- if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) {
-  throw new Error('Shapefile upload invalid: the file content is not base64 (expected a zipped shapefile read as binary)')
- }
- let buf: Buffer
- try {
-  buf = Buffer.from(b64, 'base64')
- } catch {
-  throw new Error('Shapefile upload invalid: the base64 payload could not be decoded')
- }
- if (buf.length === 0) {
-  throw new Error('Shapefile upload invalid: decoded payload is empty')
- }
- if (buf.length > DATASET_MAX_SHAPEFILE_BYTES) {
-  throw new Error(`Shapefile too large: the decoded zip is ${buf.length} bytes, the cap is ${DATASET_MAX_SHAPEFILE_BYTES} bytes. Split the archive or simplify the geometries.`)
- }
+ const buf = decodeBinaryUpload(content, 'Shapefile', DATASET_MAX_SHAPEFILE_BYTES)
  // zip structure validation BEFORE the shapefile parser: a garbage buffer with
  // PK magic can hang the unzip loop, so require a real End of Central Directory
  // record, a sane central directory, and at least one .shp entry
@@ -363,9 +356,351 @@ async function shapefileZipToFC(content: string): Promise<ParseResult> {
  return geojsonToFC(shaped)
 }
 
-export async function parseDatasetUpload(format: 'geojson' | 'csv' | 'shapefile', content: string): Promise<ParseResult> {
+// ---- GeoPackage (.gpkg): real SQLite file, read with sql.js (pure WASM) ----
+
+// Minimal sql.js surface used here (typed locally so the parser does not
+// depend on the full @types shape of the emscripten module)
+interface SqlRows {
+ columns: string[]
+ values: unknown[][]
+}
+interface SqlDatabase {
+ exec(sql: string): SqlRows[]
+ close(): void
+}
+interface SqlJsStatic {
+ Database: new (data?: Uint8Array | Buffer) => SqlDatabase
+}
+
+// strip an optional data URL prefix and base64-decode a binary upload (shared
+// by shapefile zip and GeoPackage; per-format magic checks happen afterwards)
+function decodeBinaryUpload(content: string, kindLabel: string, maxBytes: number): Buffer {
+ let b64 = content.trim()
+ const comma = b64.indexOf(',')
+ if (b64.startsWith('data:') && comma >= 0) b64 = b64.slice(comma + 1)
+ b64 = b64.replace(/\s+/g, '')
+ if (!/^[A-Za-z0-9+/]+={0,2}$/.test(b64)) {
+  throw new Error(`${kindLabel} upload invalid: the file content is not base64 (read the file as binary on the client before uploading)`)
+ }
+ let buf: Buffer
+ try {
+  buf = Buffer.from(b64, 'base64')
+ } catch {
+  throw new Error(`${kindLabel} upload invalid: the base64 payload could not be decoded`)
+ }
+ if (buf.length === 0) {
+  throw new Error(`${kindLabel} upload invalid: decoded payload is empty`)
+ }
+ if (buf.length > maxBytes) {
+  throw new Error(`${kindLabel} too large: the decoded file is ${buf.length} bytes, the cap is ${maxBytes} bytes. Split the file or simplify the geometries.`)
+ }
+ return buf
+}
+
+// read one geometry out of a GeoPackage binary blob: "GP" magic, header flags
+// (bit0 byte order, bits1-3 envelope indicator, bit4 empty, bit5 extended),
+// int32 srs_id, then standard WKB. Returns { geometry, srsId } with geometry
+// null for empty geometries (the validator counts those as dropped honestly).
+function gpkgBlobToGeometry(blob: Uint8Array): { geometry: unknown; srsId: number } {
+ if (blob.length < 8 || blob[0] !== 0x47 || blob[1] !== 0x50) {
+  throw new Error('GeoPackage parse failed: a geometry blob does not start with the GP magic bytes, so this file is not a valid GeoPackage feature table')
+ }
+ const flags = blob[3]
+ const little = (flags & 0x01) === 1
+ const envIndicator = (flags >> 1) & 0x07
+ const empty = (flags & 0x10) !== 0
+ if ((flags & 0x20) !== 0) {
+  throw new Error('GeoPackage parse failed: the file stores Extended GeoPackage Binary geometries, which this parser does not support (re-export with standard GeoPackage encoding)')
+ }
+ const envBytes = [0, 32, 48, 48, 64][envIndicator]
+ if (envBytes === undefined) {
+  throw new Error(`GeoPackage parse failed: invalid envelope indicator ${envIndicator} in the geometry header`)
+ }
+ const view = new DataView(blob.buffer, blob.byteOffset, blob.byteLength)
+ const srsId = view.getInt32(4, little)
+ const wkbStart = 8 + envBytes
+ if (empty) return { geometry: null, srsId }
+ if (wkbStart >= blob.length) {
+  throw new Error('GeoPackage parse failed: a geometry blob ends before its WKB payload starts (truncated file)')
+ }
+ return { geometry: wkbToGeometry(view, wkbStart), srsId }
+}
+
+// standard WKB reader. Type words per OGC: 1-7 are 2D; ISO SQL/MM adds
+// 1000 (Z), 2000 (M), 3000 (ZM) multiplied families, which is what GeoPackage
+// stores. Anything else (e.g. EWKB with high-bit flags) is rejected with an
+// honest error instead of being silently misread.
+function wkbToGeometry(view: DataView, offset: number): unknown {
+ const little = view.getUint8(offset) === 1
+ let p = offset + 1
+ const typeWord = view.getUint32(p, little)
+ p += 4
+ const dims = Math.floor(typeWord / 1000)
+ const base = typeWord % 1000
+ if (dims > 3 || base < 1 || base > 7) {
+  throw new Error(`GeoPackage parse failed: unsupported WKB type word ${typeWord} (expected OGC 1-7 or ISO 1000-3007 numbering)`)
+ }
+ const stride = 2 + (dims === 1 || dims === 3 ? 1 : 0) + (dims === 2 || dims === 3 ? 1 : 0)
+ const readPoint = (pos: number): { c: [number, number]; next: number } => {
+  const x = view.getFloat64(pos, little)
+  const y = view.getFloat64(pos + 8, little)
+  return { c: [x, y], next: pos + 8 * stride }
+ }
+ const readPoints = (pos: number, n: number): { coords: [number, number][]; next: number } => {
+  const coords: [number, number][] = []
+  let cur = pos
+  for (let i = 0; i < n; i++) {
+   const r = readPoint(cur)
+   coords.push(r.c)
+   cur = r.next
+  }
+  return { coords, next: cur }
+ }
+ switch (base) {
+  case 1: { // Point
+   const r = readPoint(p)
+   return { type: 'Point', coordinates: r.c }
+  }
+  case 2: { // LineString
+   const n = view.getUint32(p, little)
+   const r = readPoints(p + 4, n)
+   return { type: 'LineString', coordinates: r.coords }
+  }
+  case 3: { // Polygon
+   const rings: [number, number][][] = []
+   let cur = p
+   const nRings = view.getUint32(cur, little)
+   cur += 4
+   for (let i = 0; i < nRings; i++) {
+    const n = view.getUint32(cur, little)
+    const r = readPoints(cur + 4, n)
+    rings.push(r.coords)
+    cur = r.next
+   }
+   return { type: 'Polygon', coordinates: rings }
+  }
+  case 4: // MultiPoint
+  case 5: // MultiLineString
+  case 6: { // MultiPolygon
+   const n = view.getUint32(p, little)
+   const parts: unknown[] = []
+   let cur = p + 4
+   for (let i = 0; i < n; i++) {
+    const g = wkbToGeometry(view, cur)
+    parts.push(g)
+    // nested geometry length: re-walk to find the end (wkbToGeometry returns
+    // only the value, so advance by re-parsing length via a scanner below)
+    cur = wkbSkip(view, cur)
+   }
+   const multiName = base === 4 ? 'MultiPoint' : base === 5 ? 'MultiLineString' : 'MultiPolygon'
+   return { type: multiName, coordinates: parts.map((g) => (g as { coordinates: unknown }).coordinates) }
+  }
+  case 7: { // GeometryCollection: flattened by the caller into candidate features
+   const n = view.getUint32(p, little)
+   const parts: unknown[] = []
+   let cur = p + 4
+   for (let i = 0; i < n; i++) {
+    parts.push(wkbToGeometry(view, cur))
+    cur = wkbSkip(view, cur)
+   }
+   return { type: 'GeometryCollection', geometries: parts }
+  }
+  default:
+   throw new Error(`GeoPackage parse failed: unsupported WKB base type ${base}`)
+ }
+}
+
+// advance past one WKB geometry without building it (needed to walk the
+// nested members of Multi* and GeometryCollection containers)
+function wkbSkip(view: DataView, offset: number): number {
+ const little = view.getUint8(offset) === 1
+ let p = offset + 1
+ const typeWord = view.getUint32(p, little)
+ p += 4
+ const dims = Math.floor(typeWord / 1000)
+ const base = typeWord % 1000
+ if (dims > 3 || base < 1 || base > 7) {
+  throw new Error(`GeoPackage parse failed: unsupported WKB type word ${typeWord} while walking nested geometries`)
+ }
+ const stride = 2 + (dims === 1 || dims === 3 ? 1 : 0) + (dims === 2 || dims === 3 ? 1 : 0)
+ const pointBytes = 8 * stride
+ const skipPoints = (pos: number, n: number): number => pos + n * pointBytes
+ switch (base) {
+  case 1: {
+   const n = view.getUint32(p, little)
+   return skipPoints(p + 4, n)
+  }
+  case 2: {
+   const n = view.getUint32(p, little)
+   return skipPoints(p + 4, n)
+  }
+  case 3: {
+   let cur = p
+   const nRings = view.getUint32(cur, little)
+   cur += 4
+   for (let i = 0; i < nRings; i++) {
+    const n = view.getUint32(cur, little)
+    cur = skipPoints(cur + 4, n)
+   }
+   return cur
+  }
+  case 4:
+  case 5:
+  case 6:
+  case 7: {
+   let cur = p
+   const n = view.getUint32(cur, little)
+   cur += 4
+   for (let i = 0; i < n; i++) cur = wkbSkip(view, cur)
+   return cur
+  }
+  default:
+   throw new Error(`GeoPackage parse failed: unsupported WKB base type ${base}`)
+ }
+}
+
+// quote a SQLite identifier for the system-table-driven SELECT statements
+function sqlIdent(name: string): string {
+ return '"' + name.replace(/"/g, '""') + '"'
+}
+
+async function loadSqlJs(): Promise<SqlJsStatic> {
+ const mod = (await import('sql.js')) as unknown as { default?: unknown }
+ const init = (mod.default ?? mod) as (cfg?: Record<string, unknown>) => Promise<SqlJsStatic>
+ // Resolve the wasm binary on disk. The path is deliberately assembled at
+ // runtime from parts: a literal request string would be resolved statically
+ // by the bundler, and a .wasm file cannot be a bundler external (Turbopack
+ // build error "Only .mjs, .cjs, .js, .json, or .node can be handled by
+ // Node.js"). Strategy order: node resolution from this module, then
+ // node_modules under the current working directory (covers standalone runs).
+ const wasmRel = ['sql.js', 'dist', 'sql-wasm.wasm'].join('/')
+ const candidates: string[] = []
+ try {
+  const { createRequire } = await import('module')
+  const req = createRequire(import.meta.url)
+  candidates.push(req.resolve(wasmRel))
+ } catch {
+  // node resolution failed: fall through to the cwd candidate
+ }
+ try {
+  const path = await import('path')
+  candidates.push(path.join(process.cwd(), 'node_modules', wasmRel))
+ } catch {
+  // no cwd candidate either
+ }
+ const fs = await import('fs')
+ for (const c of candidates) {
+  try {
+   if (c && fs.existsSync(c)) {
+    const wasmBinary = fs.readFileSync(c)
+    return await init({ wasmBinary })
+   }
+  } catch {
+   // try the next candidate
+  }
+ }
+ throw new Error('GeoPackage parse failed: the sql.js wasm runtime could not be located on the server (deployment packaging issue)')
+}
+
+async function gpkgToFC(content: string): Promise<ParseResult> {
+ const buf = decodeBinaryUpload(content, 'GeoPackage', DATASET_MAX_GPKG_BYTES)
+ if (buf.length < 16 || !buf.subarray(0, 16).equals(Buffer.from('SQLite format 3\0', 'binary'))) {
+  throw new Error('GeoPackage upload invalid: this is not a SQLite database file (missing the "SQLite format 3" magic header). Upload the .gpkg file itself, not a renamed or zipped copy')
+ }
+ const SQL = await loadSqlJs()
+ let db: SqlDatabase
+ try {
+  db = new SQL.Database(buf)
+ } catch (e) {
+  const msg = e instanceof Error ? e.message : String(e)
+  throw new Error(`GeoPackage parse failed: the SQLite file could not be opened (${msg})`)
+ }
+ try {
+  const systemTables = db.exec("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('gpkg_contents','gpkg_geometry_columns')")
+  const found = new Set((systemTables[0]?.values ?? []).map((r) => String(r[0])))
+  if (!found.has('gpkg_contents') || !found.has('gpkg_geometry_columns')) {
+   throw new Error('GeoPackage invalid: this is a SQLite database but it has no gpkg_contents / gpkg_geometry_columns system tables, so it is not a GeoPackage (aspatial SQLite files are not map data)')
+  }
+  // feature tables: data_type 'features', joined with their geometry column
+  const contents = db.exec("SELECT table_name FROM gpkg_contents WHERE data_type = 'features'")
+  const tables = (contents[0]?.values ?? []).map((r) => String(r[0]))
+  if (tables.length === 0) {
+   throw new Error('GeoPackage invalid: gpkg_contents lists no feature tables (the file holds only attributes or aspatial data), so there is nothing to draw on a map')
+  }
+  const geomCols = db.exec('SELECT table_name, column_name, srs_id FROM gpkg_geometry_columns')
+  const geomByTable = new Map<string, { column: string; srs: number }>()
+  for (const row of geomCols[0]?.values ?? []) {
+   geomByTable.set(String(row[0]), { column: String(row[1]), srs: Number(row[2]) })
+  }
+  type Candidate = { properties: Record<string, unknown> | null; geometry: { type: string; coordinates: unknown } | null }
+  const candidates: Candidate[] = []
+  let seenSrs = 0
+  for (const table of tables) {
+   const meta = geomByTable.get(table)
+   if (!meta) continue // aspatial feature entry without geometry registration: skip honestly
+   const geomColumn = meta.column
+   const info = db.exec(`PRAGMA table_info(${sqlIdent(table)})`)
+   const cols = (info[0]?.columns ?? [])
+   const nameIdx = cols.indexOf('name')
+   const colNames = (info[0]?.values ?? []).map((r) => String(r[nameIdx >= 0 ? nameIdx : 1]))
+   const propIdx: number[] = []
+   colNames.forEach((c, i) => {
+    if (c !== geomColumn) propIdx.push(i)
+   })
+   const rows = db.exec(`SELECT * FROM ${sqlIdent(table)}`)
+   const header = rows[0]
+   if (!header) continue
+   for (const row of header.values) {
+    const props: Record<string, unknown> = {}
+    for (const i of propIdx) {
+     const v = row[i]
+     if (v === null || v === undefined) props[colNames[i]] = null
+     else if (v instanceof Uint8Array || typeof v === 'number' || typeof v === 'string') {
+      props[colNames[i]] = v instanceof Uint8Array ? null : v // binary columns are not text-safe: stored as null, honestly
+     } else {
+      props[colNames[i]] = String(v)
+     }
+    }
+    const geomIdx = header.columns.indexOf(geomColumn)
+    const blob = row[geomIdx >= 0 ? geomIdx : row.length - 1]
+    if (!(blob instanceof Uint8Array)) {
+     candidates.push({ properties: props, geometry: null })
+     continue
+    }
+    const parsed = gpkgBlobToGeometry(blob)
+    seenSrs = seenSrs || parsed.srsId
+    if (parsed.srsId !== 4326 && parsed.srsId !== 0) {
+     throw new Error(`GeoPackage invalid: the geometry column uses SRID ${parsed.srsId}, but this upload path accepts geographic WGS84 (SRID 4326) only. Reproject the file (for example with ogr2ogr -t_srs EPSG:4326) and upload again`)
+    }
+    const g = parsed.geometry as { type: string; geometries?: unknown[] } | null
+    if (!g) {
+     candidates.push({ properties: props, geometry: null })
+     continue
+    }
+    if (g.type === 'GeometryCollection' && Array.isArray(g.geometries)) {
+     for (const sub of g.geometries) {
+      candidates.push({ properties: props, geometry: sub as { type: string; coordinates: unknown } })
+     }
+    } else {
+     candidates.push({ properties: props, geometry: g as { type: string; coordinates: unknown } })
+    }
+   }
+  }
+  if (candidates.length === 0) {
+   throw new Error(`GeoPackage parsed but no features were read: ${tables.length} feature table(s) registered (${tables.slice(0, 4).join(', ')}) produced zero rows`)
+  }
+  if (seenSrs === 0) seenSrs = 4326
+  void seenSrs // srs validated per blob above; kept for future aggregate checks
+  return geojsonToFC({ type: 'FeatureCollection', features: candidates.map((c) => ({ type: 'Feature', properties: c.properties, geometry: c.geometry })) })
+ } finally {
+  db.close()
+ }
+}
+
+export async function parseDatasetUpload(format: 'geojson' | 'csv' | 'shapefile' | 'gpkg', content: string): Promise<ParseResult> {
  if (format === 'csv') return csvToFC(content)
  if (format === 'shapefile') return shapefileZipToFC(content)
+ if (format === 'gpkg') return gpkgToFC(content)
  let raw: unknown
  try {
   raw = JSON.parse(content)

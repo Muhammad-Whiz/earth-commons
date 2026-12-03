@@ -3,20 +3,20 @@ import { z } from 'zod'
 import { db } from '@/lib/db'
 import { requireUserId, rateLimit, sweepIfNeeded } from '@/lib/api-guard'
 import { ensureProjectDatasetTables } from '@/lib/db-bootstrap'
-import { parseDatasetUpload, DATASET_MAX_CHARS, DATASET_MAX_CONTENT_CHARS, DATASET_MAX_SHAPEFILE_BYTES, DATASET_MAX_FEATURES } from '@/lib/dataset-parse'
+import { parseDatasetUpload, DATASET_MAX_CHARS, DATASET_MAX_CONTENT_CHARS, DATASET_MAX_SHAPEFILE_BYTES, DATASET_MAX_GPKG_BYTES, DATASET_MAX_FEATURES } from '@/lib/dataset-parse'
 import { logActivity } from '@/lib/collab'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
-// V3 Phase 11 data depth: dataset upload (CSV/GeoJSON/zipped shapefile) stored
-// in the database, rendered as an Atlas layer, usable in GIS LAB. Caps are
-// enforced here, not trusted from the client: 3 MB of text, 6 MB of shapefile
-// zip, 20k features, 8 uploads per minute.
+// V3 Phase 11 data depth: dataset upload (CSV/GeoJSON/zipped shapefile/GeoPackage)
+// stored in the database, rendered as an Atlas layer, usable in GIS LAB. Caps
+// are enforced here, not trusted from the client: 3 MB of text, 6 MB of
+// shapefile zip or GeoPackage file, 20k features, 8 uploads per minute.
 
 const UploadSchema = z.object({
  name: z.string().trim().min(1).max(120),
- format: z.enum(['geojson', 'csv', 'shapefile']),
+ format: z.enum(['geojson', 'csv', 'shapefile', 'gpkg']),
  projectId: z.string().min(1).optional().nullable(),
  content: z.string().min(2).max(DATASET_MAX_CONTENT_CHARS),
 })
@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
   const where = issue?.path?.join('.') ?? 'body'
   if (where === 'content') {
    return NextResponse.json(
-    { error: `Dataset too large: the upload cap is about ${DATASET_MAX_CHARS / 1_000_000} MB of text or ${DATASET_MAX_SHAPEFILE_BYTES / 1_000_000} MB of shapefile zip (got ${String((body as { content?: string })?.content?.length ?? 0)} chars). Split the file or simplify the geometries.` },
+    { error: `Dataset too large: the upload cap is about ${DATASET_MAX_CHARS / 1_000_000} MB of text, ${DATASET_MAX_SHAPEFILE_BYTES / 1_000_000} MB of shapefile zip or ${DATASET_MAX_GPKG_BYTES / 1_000_000} MB of GeoPackage (got ${String((body as { content?: string })?.content?.length ?? 0)} chars). Split the file or simplify the geometries.` },
     { status: 400 },
    )
   }
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
   }
  }
 
- const rawBytes = format === 'shapefile' ? Buffer.from(content, 'base64').length : Buffer.byteLength(content, 'utf8')
+ const rawBytes = format === 'shapefile' || format === 'gpkg' ? Buffer.from(content, 'base64').length : Buffer.byteLength(content, 'utf8')
  let result
  try {
   result = await parseDatasetUpload(format, content)

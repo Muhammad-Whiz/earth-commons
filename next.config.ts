@@ -5,7 +5,13 @@ const nextConfig: NextConfig = {
   // GIS LAB (Phase 5): keep turf.js out of the server bundle. The bundled build
   // breaks CJS default-exports (rbush via concaveman: "RBush is not a
   // constructor"); native require of the turf CJS barrel resolves cleanly.
-  serverExternalPackages: ["@turf/turf"],
+  // sql.js (GeoPackage upload): WASM binary must be read from disk at runtime
+  // via node resolution, never bundled. node-file-trace cannot follow the
+  // runtime-assembled fs path, so ship the wasm explicitly for the datasets API.
+  serverExternalPackages: ["@turf/turf", "sql.js"],
+  outputFileTracingIncludes: {
+    "/api/datasets": ["./node_modules/sql.js/dist/sql-wasm.wasm"],
+  },
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
