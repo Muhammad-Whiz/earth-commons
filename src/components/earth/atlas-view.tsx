@@ -2,8 +2,7 @@
 
 // Earth Atlas, premium live map (task 4-b overhaul + 2026-11-21 key-injection pass).
 //
-// This view owns its MapLibre map (map-canvas.tsx stays untouched for other
-// departments). Everything is driven by the catalog in atlas-layers.ts:
+// This view owns its MapLibre map directly. Everything is driven by the catalog in atlas-layers.ts:
 // - 21 basemaps in 6 groups, keyless ones register immediately, key-backed
 // ones (MapTiler / Stadia / Geoapify / TomTom) register once /api/config/public
 // serves the key (env var first, then admin Key Vault, no redeploy needed)
@@ -833,10 +832,24 @@ export function AtlasView() {
  })
 
  // geoman draw toolbar (phase 11 parity): fully isolated, a failure degrades
- // to no toolbar and never breaks the atlas init
+ // to no toolbar and never breaks the atlas init. TBT step 2: the ~670 KB
+ // geoman bundle now arrives only after the map has fully loaded AND the main
+ // thread next goes idle, so its eval can never chain into hydration or map
+ // creation; the idle cap keeps the toolbar appearing within about 2.5 s of
+ // map load even on a busy main thread.
+ const scheduleGeoman = () => {
+ if (cancelled || !mapRef.current || mapRef.current !== map) return
  setupGeoman(map, toast).then((dispose) => {
  geomanDisposeRef.current = dispose
  }).catch(() => {})
+ }
+ const scheduleGeomanOnIdle = () => {
+ if (typeof requestIdleCallback === 'function') {
+ requestIdleCallback(scheduleGeoman, { timeout: 2500 })
+ } else {
+ setTimeout(scheduleGeoman, 300)
+ }
+ }
 
  map.on('load', () => {
  if (cancelled || !map) return
@@ -871,6 +884,10 @@ export function AtlasView() {
  if (map) map.getCanvas().style.cursor = useUI.getState().pendingAnnotation || useUI.getState().measureMode ? 'crosshair' : ''
  })
  })
+
+ // geoman starts strictly after the map's own load event: style parse, GL
+ // context boot and first render are done by then
+ map.on('load', scheduleGeomanOnIdle)
 
  map.on('moveend', () => {
  const c = map!.getCenter()

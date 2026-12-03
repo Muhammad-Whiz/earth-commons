@@ -59,7 +59,7 @@ interface UIState {
   setIdentified: (i: IdentifiedInfo | null) => void
   mapReady: boolean
   setMapReady: (v: boolean) => void
-  // live map viewport (updated by map-canvas on moveend)
+  // live map viewport (updated by the Atlas view's map on moveend)
   mapCenter: { lng: number; lat: number; zoom: number }
   setMapCenter: (c: { lng: number; lat: number; zoom: number }) => void
   // cross-department: save the identified place into My Workspace

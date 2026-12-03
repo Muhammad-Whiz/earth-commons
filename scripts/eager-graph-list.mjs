@@ -1,6 +1,8 @@
 // List every JS resource fetched during homepage load with transfer size.
 // Usage: node scripts/eager-graph-list.mjs <base-url>
-import { chromium } from 'playwright'
+import { createRequire } from 'node:module'
+const require = createRequire('/home/z/.npm-global/lib/node_modules/')
+const { chromium } = require('playwright')
 
 const base = process.argv[2] || 'http://localhost:3000'
 const exe = process.env.CHROME_PATH || '/home/z/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome'
