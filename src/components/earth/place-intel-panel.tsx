@@ -3,7 +3,7 @@
 // Place Intel: click anywhere on the map, get a prediction-grade briefing for that exact point.
 // Every number is real and sourced; upstream failures surface verbatim.
 import { useQuery } from '@tanstack/react-query';
-import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite } from 'lucide-react';
+import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ShareLinkButton } from '@/components/earth/share-button';
 import { Badge } from '@/components/ui/badge';
@@ -66,6 +66,23 @@ export interface PlaceIntelData {
     source: string;
     error?: string;
     softNote?: string;
+  };
+  crime?: {
+    available: boolean;
+    reason?: string;
+    monthsUsed: string[];
+    unpublishedMonths: string[];
+    total: number;
+    perMonth: { month: string; count: number }[];
+    trendPct: number | null;
+    categories: { category: string; label: string; count: number }[];
+    topStreets: { street: string; count: number }[];
+    hotspots: { cell: string; lat: number; lon: number; count: number; sharePct: number; sampleStreet: string | null }[];
+    hexResolution: number;
+    hexAreaKm2: number;
+    coverageNote: string;
+    source: string;
+    error?: string;
   };
   errors: Record<string, string>;
   fetchedAt: number;
@@ -181,10 +198,24 @@ function exportPdf(d: PlaceIntelData) {
   } else if (d.osmFeatures?.error) {
     rows.push(`<h2>OSM features nearby</h2><p class="muted">Section unavailable this request: ${esc(d.osmFeatures.error)}</p>`);
   }
+  if (d.crime?.available && d.crime.total > 0) {
+    const trend = d.crime.trendPct == null ? '' : `, ${d.crime.trendPct >= 0 ? '+' : ''}${d.crime.trendPct}% latest vs oldest month`;
+    rows.push(`<h2>Street crime census, ${esc(d.crime.monthsUsed.join(' to '))} (UK)</h2>`);
+    rows.push(`<p>${d.crime.total} recorded crimes within 1 mile in the 3-month window${trend}.</p>`);
+    if (d.crime.categories.length) {
+      rows.push(`<p>Top categories: ${esc(d.crime.categories.slice(0, 5).map((x) => `${x.label} ${x.count}`).join(' | '))}.</p>`);
+    }
+    if (d.crime.hotspots.length) {
+      rows.push(`<ul>${d.crime.hotspots.map((h) => `<li>Hotspot hex (${esc(h.cell)}, ~${d.crime?.hexAreaKm2} km2): ${h.count} crimes (${h.sharePct}% of total)${h.sampleStreet ? `, near ${esc(h.sampleStreet)}` : ''}, center ${h.lat}, ${h.lon}</li>`).join('')}</ul>`);
+    }
+    rows.push(`<p class="muted">${esc(d.crime.coverageNote)}</p>`);
+  } else if (d.crime && !d.crime.available && d.crime.error) {
+    rows.push(`<h2>Street crime census (UK)</h2><p class="muted">Section unavailable this request: ${esc(d.crime.error)}</p>`);
+  }
   if (d.news?.items?.length) {
     rows.push(`<h2>Recent local news (${esc(d.news.window)} window, GDELT)</h2><ul>${d.news.items.slice(0, 8).map((n) => `<li>${esc(n.title)} (${esc(n.domain ?? '')})</li>`).join('')}</ul>`);
   }
-  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
+  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
   rows.push('<p class="muted">Screening-grade briefing from open data. Not an official warning product: always confirm with your national meteorological or disaster management authority.</p>');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Place Brief</title><style>
     body { font-family: Georgia, serif; max-width: 640px; margin: 40px auto; color: #1a2b22; line-height: 1.5; }
@@ -290,6 +321,8 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   gdacsCount: data.hazards?.gdacs?.length ?? 0,
                   volcanoCount: data.volcano?.volcanoes?.length ?? 0,
                   osmFeatureCount: data.osmFeatures?.total ?? 0,
+                  crimeCensusTotal: data.crime?.available ? data.crime.total : null,
+                  crimeCensusMonths: data.crime?.available ? data.crime.monthsUsed.join(',') : '',
                   newsCount: data.news?.items?.length ?? 0,
                   sourceErrors: Object.entries(data.errors ?? {})
                     .slice(0, 10)
@@ -316,7 +349,7 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
             <Skeleton className="h-20 w-full" />
             <Skeleton className="h-16 w-full" />
             <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-              <Loader2 className="h-3 w-3 animate-spin" /> composing briefing from 8 live sources...
+              <Loader2 className="h-3 w-3 animate-spin" /> composing briefing from live sources...
             </p>
           </div>
         )}
@@ -537,6 +570,48 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   </div>
                 )}
                 <p className="text-[10px] text-muted-foreground mt-1">Live OpenStreetMap census via Overpass (ODbL): amenities, tourism, historic, infrastructure, power, rail stops, airfields, buildings.</p>
+              </Section>
+            )}
+
+            {d.crime && (
+              <Section icon={<Shield className="h-3.5 w-3.5" />} title={d.crime.available ? `Street crime census (UK), ${d.crime.monthsUsed[0] ?? ''}` : 'Street crime census (UK)'}>
+                {d.crime.available && d.crime.total > 0 ? (
+                  <div className="space-y-1.5">
+                    <p className="text-xs">
+                      <span className="font-semibold">{d.crime.total}</span> recorded crimes within 1 mile in the {d.crime.monthsUsed.length}-month window
+                      {d.crime.trendPct != null && (
+                        <span> ({d.crime.trendPct >= 0 ? '+' : ''}{d.crime.trendPct}% latest vs oldest month)</span>
+                      )}
+                    </p>
+                    <div className="flex flex-wrap gap-1">
+                      {d.crime.categories.slice(0, 6).map((c) => (
+                        <Badge key={c.category} variant="secondary" className="text-[10px] gap-1">
+                          {c.label} {c.count}
+                        </Badge>
+                      ))}
+                    </div>
+                    {d.crime.hotspots.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-medium text-muted-foreground">H3 hex hotspots (res {d.crime.hexResolution}, ~{d.crime.hexAreaKm2} km2 each)</p>
+                        {d.crime.hotspots.map((h) => (
+                          <p key={h.cell} className="text-xs">
+                            {h.count} crimes ({h.sharePct}%){h.sampleStreet ? <span className="text-[10px] text-muted-foreground"> near {h.sampleStreet}</span> : null}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                    {d.crime.unpublishedMonths.length > 0 && (
+                      <p className="text-[10px] text-amber-600">Months {d.crime.unpublishedMonths.join(', ')} returned no records (either not yet published or genuinely none here): excluded from the trend, shown as honest zeros.</p>
+                    )}
+                  </div>
+                ) : d.crime.available ? (
+                  <p className="text-xs text-muted-foreground">No recorded crimes in this radius for the queried months (honest zero, source live).</p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">{d.crime.reason}</p>
+                )}
+                {d.crime.error && <p className="text-[10px] text-amber-600 mt-1">Crime census failed this request: {d.crime.error}</p>}
+                <p className="text-[10px] text-muted-foreground mt-1">{d.crime.coverageNote}</p>
+                <p className="text-[10px] text-muted-foreground">Source: {d.crime.source}.</p>
               </Section>
             )}
 

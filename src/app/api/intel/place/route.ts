@@ -4,6 +4,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/api-guard';
 import { getSharedCache, putSharedCache } from '@/lib/source-cache';
+// h3-js ships a pure-JS build (no wasm, no tracing config needed). The ES
+// build has no default export, so the functions come in as named imports.
+import * as h3 from 'h3-js';
 import dns from 'node:dns';
 import net from 'node:net';
 
@@ -526,6 +529,222 @@ async function localNews(placeName: string | null) {
   return { items, window: usedWindow || null, error, attribution: `GDELT 2.0 DOC API, CC BY 4.0 (place: ${placeName})` };
 }
 
+// ---------- UK street-crime census (data.police.uk, keyless) ----------
+
+interface CrimeHotspot {
+  cell: string;
+  lat: number;
+  lon: number;
+  count: number;
+  sharePct: number;
+  sampleStreet: string | null;
+}
+
+interface CrimeResult {
+  available: boolean;
+  reason?: string;
+  monthsUsed: string[];
+  unpublishedMonths: string[];
+  total: number;
+  perMonth: { month: string; count: number }[];
+  trendPct: number | null;
+  categories: { category: string; label: string; count: number }[];
+  topStreets: { street: string; count: number }[];
+  hotspots: CrimeHotspot[];
+  hexResolution: number;
+  hexAreaKm2: number;
+  coverageNote: string;
+  source: string;
+  error?: string;
+}
+
+// Official category labels from https://data.police.uk/api/crime-categories
+// (fetched once at build of this map; slugs are stable, unknown slugs fall back to the raw slug).
+const UK_CRIME_LABELS: Record<string, string> = {
+  'all-crime': 'All crime',
+  'anti-social-behaviour': 'Anti-social behaviour',
+  'bicycle-theft': 'Bicycle theft',
+  burglary: 'Burglary',
+  'criminal-damage-arson': 'Criminal damage and arson',
+  drugs: 'Drugs',
+  'other-theft': 'Other theft',
+  'possession-of-weapons': 'Possession of weapons',
+  'public-order': 'Public order',
+  robbery: 'Robbery',
+  shoplifting: 'Shoplifting',
+  'theft-from-the-person': 'Theft from the person',
+  'vehicle-crime': 'Vehicle crime',
+  'violence-and-sexual-offences': 'Violence and sexual offences',
+  'violent-crime': 'Violent crime',
+  'other-crime': 'Other crime',
+};
+
+function ukMonth(offsetBack: number): string {
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() - offsetBack);
+  return d.toISOString().slice(0, 7);
+}
+
+/**
+ * Street-level crime census near the point from data.police.uk (keyless, real,
+ * official UK data). The street API answers "all crime within 1 mile of lat/lon"
+ * per month. Publication lags, so the latest month is found by walking back
+ * from the previous calendar month until a month returns records (max 4 steps),
+ * and the walked month is reported, never assumed. Aggregates only: totals,
+ * per-month trend, category breakdown, top streets, and an H3 res-9 hex-bin
+ * hotspot ranking (each bin ~0.105 km2) with honest shares. Coverage gate:
+ * data.police.uk serves England and Wales forces only, so the section only
+ * fetches for GB reverse-geocoded points and states that boundary verbatim.
+ */
+async function crimeContext(lat: number, lon: number, countryCode: string | null): Promise<CrimeResult> {
+  const coverageNote = 'Coverage: England and Wales police forces reporting to data.police.uk. Scotland and Northern Ireland run separate systems and are not included. Street data is snapshotted monthly, points are approximate (anonymisation, not exact addresses). This is an open-data census, not an official crime statistic product.';
+  if (countryCode !== 'GB') {
+    return {
+      available: false,
+      reason: 'UK-only source (data.police.uk): street-crime census runs for points in the United Kingdom only. This point reverse-geocoded outside UK coverage.',
+      monthsUsed: [], unpublishedMonths: [], total: 0, perMonth: [], trendPct: null,
+      categories: [], topStreets: [], hotspots: [], hexResolution: 0, hexAreaKm2: 0,
+      coverageNote, source: 'data.police.uk',
+    };
+  }
+  try {
+    // data.police.uk semantics (verified live): months outside the published
+    // range answer HTTP 404, published months answer 200 (possibly empty in
+    // low-crime areas). So 404 means "walk further back", never an abort.
+    // Politeness: the API rate limits per client IP (observed live from
+    // Vercel egress: three sequential requests fine, the fourth 429 within a
+    // burst), and Vercel egress IPs are shared across tenants, so every month
+    // fetch is sequential with 1200 ms spacing and one 429 retry after 3 s
+    // backoff; the walk's winning response is REUSED for the window instead
+    // of refetched. Worst case census = 6 requests over ~7 s, L1/L2 cached 10 min.
+    const sleep = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
+    const fetchMonthPolite = async (m: string): Promise<UkCrimeRecord[]> => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt > 0) await sleep(3000);
+        const r = await fetchWithTimeout(`https://data.police.uk/api/crimes-street/all-crime?lat=${lat}&lng=${lon}&date=${m}`, 20000);
+        if (r.status === 404) return []; // outside the published range, honest zero
+        if (r.status === 429) continue; // one polite retry after backoff
+        if (!r.ok) throw new Error(`data.police.uk HTTP ${r.status} for ${m}`);
+        return (await r.json()) as UkCrimeRecord[];
+      }
+      throw new Error(`data.police.uk HTTP 429 for ${m} after one backoff retry`);
+    };
+    // Walk back from the previous calendar month to the latest published month,
+    // keeping the winning month's records for the window.
+    let latest: string | null = null;
+    let latestRecords: UkCrimeRecord[] = [];
+    const unpublished: string[] = [];
+    for (let i = 1; i <= 4; i++) {
+      const m = ukMonth(i);
+      const records = await fetchMonthPolite(m);
+      if (records.length > 0) { latest = m; latestRecords = records; break; }
+      unpublished.push(m);
+      await sleep(1200);
+    }
+    if (!latest) throw new Error(`no published crime month found in the last 4 candidate months${unpublished.length ? ` (tried: ${unpublished.join(', ')})` : ''}`);
+    // 3-month window ending at the latest published month: the walk already
+    // returned the latest month's records, fetch only the two older months.
+    const monthsData: { month: string; records: UkCrimeRecord[] }[] = [
+      { month: latest, records: latestRecords },
+    ];
+    for (let k = 1; k <= 2; k++) {
+      const m = ukMonthFor(latest, k);
+      await sleep(1200);
+      monthsData.push({ month: m, records: await fetchMonthPolite(m) });
+    }
+    const recs = monthsData.flatMap((md) => md.records.map((rec) => ({ ...rec, _month: md.month })));
+    const perMonth = monthsData.map((md) => ({ month: md.month, count: md.records.length }));
+    // Report every month we probed that returned no records: the walk months
+    // outside the published range AND window months that answered empty.
+    const unpublishedMonths = [...new Set([...unpublished, ...perMonth.filter((p) => p.count === 0).map((p) => p.month)])];
+    const total = recs.length;
+    const catCount = new Map<string, number>();
+    const streetCount = new Map<string, number>();
+    const binCount = new Map<string, { count: number; sampleStreet: string | null }>();
+    for (const rec of recs) {
+      catCount.set(rec.category, (catCount.get(rec.category) ?? 0) + 1);
+      const st = rec.location?.street?.name;
+      if (st) streetCount.set(st, (streetCount.get(st) ?? 0) + 1);
+      const la = parseFloat(rec.location?.latitude ?? '');
+      const lo = parseFloat(rec.location?.longitude ?? '');
+      if (Number.isFinite(la) && Number.isFinite(lo)) {
+        const cell = h3.latLngToCell(la, lo, 9);
+        const b = binCount.get(cell);
+        binCount.set(cell, { count: (b?.count ?? 0) + 1, sampleStreet: b?.sampleStreet ?? (st || null) });
+      }
+    }
+    const categories = [...catCount.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([category, count]) => ({ category, label: UK_CRIME_LABELS[category] ?? category, count }));
+    const topStreets = [...streetCount.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([street, count]) => ({ street, count }));
+    const hotspots: CrimeHotspot[] = [...binCount.entries()]
+      .sort((a, b) => b[1].count - a[1].count)
+      .slice(0, 5)
+      .map(([cell, b]) => {
+        const [cla, clo] = h3.cellToLatLng(cell);
+        return {
+          cell,
+          lat: Math.round(cla * 10000) / 10000,
+          lon: Math.round(clo * 10000) / 10000,
+          count: b.count,
+          sharePct: total > 0 ? Math.round((b.count / total) * 1000) / 10 : 0,
+          sampleStreet: b.sampleStreet,
+        };
+      });
+    const first = perMonth[perMonth.length - 1]?.count ?? 0;
+    const last = perMonth[0]?.count ?? 0;
+    const trendPct = first > 0 ? Math.round(((last - first) / first) * 100) : null;
+    return {
+      available: true,
+      monthsUsed: monthsData.map((md) => md.month),
+      unpublishedMonths,
+      total,
+      perMonth,
+      trendPct,
+      categories,
+      topStreets,
+      hotspots,
+      hexResolution: 9,
+      hexAreaKm2: Math.round(h3.getHexagonAreaAvg(9, 'km2') * 1000) / 1000,
+      coverageNote,
+      source: 'data.police.uk street-level crimes API (keyless)',
+    };
+  } catch (e) {
+    console.error('[crimeCensus] failed:', (e as Error).message);
+    return {
+      available: false,
+      reason: (e as Error).message,
+      monthsUsed: [], unpublishedMonths: [], total: 0, perMonth: [], trendPct: null,
+      categories: [], topStreets: [], hotspots: [], hexResolution: 0, hexAreaKm2: 0,
+      coverageNote, source: 'data.police.uk',
+      error: (e as Error).message,
+    };
+  }
+}
+
+interface UkCrimeRecord {
+  category: string;
+  month: string;
+  location: {
+    latitude: string;
+    longitude: string;
+    street: { id: number; name: string };
+  };
+  outcome_status: { category: string; date: string } | null;
+}
+
+// month string 'YYYY-MM' plus offsetBack months, computed on the UTC calendar
+function ukMonthFor(month: string, offsetBack: number): string {
+  const [y, m] = month.split('-').map(Number);
+  const d = new Date(Date.UTC(y, m - 1 - offsetBack, 1));
+  return d.toISOString().slice(0, 7);
+}
+
 // ---------- route ----------
 
 export async function GET(req: NextRequest) {
@@ -565,7 +784,7 @@ export async function GET(req: NextRequest) {
   const revData = rev[0].status === 'fulfilled' ? rev[0].value : null;
   const placeName = revData?.city ?? revData?.state ?? revData?.country ?? null;
 
-  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures] = await Promise.allSettled([
+  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime] = await Promise.allSettled([
     weatherNow(lat, lon),
     rainEnsembleMini(lat, lon),
     floodOutlook(lat, lon),
@@ -575,6 +794,7 @@ export async function GET(req: NextRequest) {
     volcanoContext(lat, lon),
     localNews(placeName),
     osmFeaturesContext(lat, lon),
+    crimeContext(lat, lon, revData?.countryCode ?? null),
   ]);
 
   const errors: Record<string, string> = {};
@@ -597,6 +817,7 @@ export async function GET(req: NextRequest) {
     volcano: volcano.status === 'fulfilled' ? volcano.value : { found: false, volcanoes: [], predictabilityNote: '', sources: [], error: volcano.status === 'rejected' ? (volcano.reason as Error).message : null },
     news: news.status === 'fulfilled' ? news.value : { items: [], window: null, error: (news.reason as Error).message, attribution: 'GDELT 2.0 DOC API' },
     osmFeatures: osmFeatures.status === 'fulfilled' ? osmFeatures.value : { radiusKm: 2, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: osmFeatures.status === 'rejected' ? (osmFeatures.reason as Error).message : null },
+    crime: crime.status === 'fulfilled' ? crime.value : { available: false, reason: (crime.reason as Error).message, monthsUsed: [], unpublishedMonths: [], total: 0, perMonth: [], trendPct: null, categories: [], topStreets: [], hotspots: [], hexResolution: 0, hexAreaKm2: 0, coverageNote: '', source: 'data.police.uk', error: (crime.reason as Error).message },
     errors,
     fetchedAt: Date.now(),
   };

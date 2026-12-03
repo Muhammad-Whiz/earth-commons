@@ -473,9 +473,9 @@ export const INDUSTRIES: Industry[] = [
  blurb:
  'Hotspot mapping, patrol-area analysis, incident clustering and resource allocation.',
  platform: {
- status: 'next',
- via: 'Data Library (planned)',
- note: 'Not served today. UK Police street-level data is free and keyless and H3 does hex-bin hotspotting free, the listed open stack for the first honest deployment.',
+ status: 'partial',
+ via: 'Place Intel',
+ note: 'PARTIAL: street-level crime census runs today for any UK point in Place Intel (data.police.uk, keyless): 3-month totals, per-month trend, category breakdown, top streets and H3 res-9 hex-bin hotspot ranking with honest shares. England and Wales coverage only (Scotland and Northern Ireland report separately). Patrol routing, response-time isochrones and predictive mapping are the listed free stack to integrate next.',
  },
  tools: [
  { name: 'UK Police Data', url: 'https://data.police.uk' },

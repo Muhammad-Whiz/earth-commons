@@ -120,6 +120,9 @@ export const PlaceBriefInput = z.object({
   quakeCount: z.number().int().min(0).max(10000),
   gdacsCount: z.number().int().min(0).max(10000),
   volcanoCount: z.number().int().min(0).max(100),
+  osmFeatureCount: z.number().int().min(0).max(1000000).nullable(),
+  crimeCensusTotal: z.number().int().min(0).max(1000000).nullable(),
+  crimeCensusMonths: z.string().trim().max(40),
   newsCount: z.number().int().min(0).max(10000),
   sourceErrors: z.array(z.string().trim().min(1).max(80)).max(10),
 })

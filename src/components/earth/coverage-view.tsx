@@ -164,7 +164,7 @@ export function CoverageView() {
  <p className="text-muted-foreground">Audited before starting: the loop reads the phase ledger (agent-ctx/v2-phase-ledger.md) each run, finishes any partial phase, then advances. No phase is marked done without browser verification.</p>
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mt-2">
  <span><span className="text-emerald-600 font-medium">DONE</span> Phase 0: de-AI pass (767 em dashes purged + permanent lint guard, Earth Commons globe favicon, Fraunces/Source Sans 3/JetBrains Mono, centered MuhammadWhiz footer)</span>
- <span><span className="text-emerald-600 font-medium">DONE</span> Phase 1: Place Intel on every map click: 8 live sources composed, PDF Place Brief export</span>
+ <span><span className="text-emerald-600 font-medium">DONE</span> Phase 1: Place Intel on every map click: live source composition (10 sources in 2026-12: OSM census + UK street-crime census joined after the phase shipped), PDF Place Brief export</span>
  <span><span className="text-emerald-600 font-medium">DONE</span> Phase 2: MAPY: 2D map + 3D globe side by side, 7 one-click presets, camera sync</span>
  <span><span className="text-emerald-600 font-medium">DONE</span> Phase 3: Geo News: place search, hazard tags, media-frequency summary</span>
  <span><span className="text-emerald-600 font-medium">DONE</span> Phase 4: Let's Solve It: real grounded context + 50 ranked issues</span>
