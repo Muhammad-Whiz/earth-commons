@@ -2,6 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Pin the Turbopack workspace root: this repo is usually cloned next to
+  // another project that also ships a bun.lock, and Turbopack's multi-lockfile
+  // inference then picks the PARENT directory as root, which breaks route
+  // resolution in dev (every path 404s) and pushes CSS package resolution
+  // into the parent too ("Can't resolve 'tailwindcss'"). Neither __dirname nor
+  // process.cwd() can be used: Next chdirs to its inferred root BEFORE the
+  // config is evaluated, so both silently evaluate to the wrong parent. The
+  // sandbox therefore sets EARTH_TURBOPACK_ROOT in its gitignored .env (bun
+  // loads it before spawning next); Vercel builds have no lockfile conflict,
+  // so there the fallback is already correct.
+  turbopack: {
+    root: process.env.EARTH_TURBOPACK_ROOT || process.cwd(),
+  },
   // GIS LAB (Phase 5): keep turf.js out of the server bundle. The bundled build
   // breaks CJS default-exports (rbush via concaveman: "RBush is not a
   // constructor"); native require of the turf CJS barrel resolves cleanly.

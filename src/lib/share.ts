@@ -127,6 +127,10 @@ export const PlaceBriefInput = z.object({
   archivePixelDate: z.string().trim().max(10),
   archivePixelNdvi: z.number().finite().min(-1).max(1).nullable(),
   archivePixelRgb: z.string().trim().max(24),
+  logisticsTotal: z.number().int().min(0).max(1000000).nullable(),
+  logisticsCounts: z.string().trim().max(80),
+  logisticsGustsMaxKmh: z.number().finite().min(0).max(500).nullable(),
+  logisticsMarineWaveM: z.number().finite().min(0).max(30).nullable(),
   newsCount: z.number().int().min(0).max(10000),
   sourceErrors: z.array(z.string().trim().min(1).max(80)).max(10),
 })

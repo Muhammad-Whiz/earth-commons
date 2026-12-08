@@ -327,7 +327,11 @@ async function raceOverpass(q: string, endpoints: string[]): Promise<{ ep: strin
   if (i > 0) await new Promise((res) => setTimeout(res, i * 400));
   const r = await fetchWithTimeout(ep, 15000, {
    method: 'POST',
-   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+   // Overpass mirrors rate-limit requests without a meaningful User-Agent
+   // (their 429 body says so verbatim) and ask to be contactable. Server
+   // fetch defaults ("undici"/empty) were getting 429s all day while the
+   // same queries through a browser UA succeeded; identified 2026-12-08.
+   headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'EarthCommons/1.0 (place-intel; https://earth-commons-ruby.vercel.app; contact: muhammadwhizz@gmail.com)' },
    body: 'data=' + encodeURIComponent(q),
   });
   if (!r.ok) throw new Error(`${ep} HTTP ${r.status}`);
@@ -745,6 +749,221 @@ function ukMonthFor(month: string, offsetBack: number): string {
   return d.toISOString().slice(0, 7);
 }
 
+// ---------- logistics & freight context (Overpass census + Open-Meteo marine/ops, keyless) ----------
+
+interface LogisticsRow {
+  group: string;
+  kind: string;
+  name: string;
+  distanceKm: number;
+  lat: number;
+  lon: number;
+}
+
+interface LogisticsInfra {
+  radiusKm: number;
+  counts: Record<string, number>;
+  groups: Record<string, LogisticsRow[]>;
+  total: number;
+  truncated: boolean;
+  source: string;
+  error?: string;
+}
+
+interface LogisticsMarine {
+  available: boolean;
+  reason?: string;
+  current: { time?: string | null; waveHeightM: number | null; wavePeriodS: number | null; seaSurfaceTempC: number | null };
+  daily: { date: string; waveHeightMaxM: number | null }[];
+  opsNote: string | null;
+  attribution: string;
+}
+
+interface LogisticsOpsWeather {
+  available: boolean;
+  reason?: string;
+  current: { windKmh: number | null; gustsKmh: number | null; precipMm: number | null };
+  days: { date: string; gustsMaxKmh: number | null; precipMm: number | null }[];
+  opsNote: string | null;
+  attribution: string;
+}
+
+interface LogisticsResult {
+  infra: LogisticsInfra;
+  marine: LogisticsMarine | null;
+  opsWeather: LogisticsOpsWeather | null;
+  coverageNote: string;
+  sources: string[];
+}
+
+/**
+ * Supply-chain and logistics context for one point, all keyless, three
+ * independent sub-sources whose failures surface verbatim and never abort
+ * each other:
+ * 1. infrastructure census (Overpass, OSM ODbL): warehouses, port land,
+ *    ferry terminals, freight rail yards and aerodromes within 15 km. The
+ *    radius is deliberately wider than the general 1 km census because
+ *    logistics facilities sit on the urban periphery; the element cap is an
+ *    honest truncation flag, counts are a floor when it fires.
+ * 2. marine conditions (Open-Meteo Marine API): real wave height, period and
+ *    sea surface temperature for coastal points; inland points answer 200
+ *    with nulls, which is reported as "no marine grid coverage", never zero.
+ * 3. operations weather (Open-Meteo forecast): current wind + gusts and the
+ *    7-day gust/precipitation maximums that road, crane and loading
+ *    operations watch. Threshold notes are labeled heuristics, not official
+ *    warnings.
+ * No proprietary AIS, fleet or telematics feeds are claimed anywhere.
+ */
+async function logisticsContext(lat: number, lon: number): Promise<LogisticsResult> {
+  const coverageNote =
+    'Logistics context from open data: infrastructure counts come from OpenStreetMap via Overpass (ODbL) and only include what is actually mapped, so zero means zero mapped features here, not zero reality. Marine and wind numbers are open model data (Open-Meteo), threshold notes are generic screening heuristics, not port authority or official transport warnings. No proprietary AIS, fleet or telematics feeds. Routing and optimization engines (Valhalla, VROOM, OR-Tools) are the listed free next stack.';
+  const sources = ['OpenStreetMap via Overpass API (ODbL)', 'Open-Meteo Marine API (CC BY 4.0)', 'Open-Meteo forecast (CC BY 4.0)'];
+
+  const infra = await (async (): Promise<LogisticsInfra> => {
+    const radiusKm = 15;
+    const d = radiusKm / 111;
+    const bbox = `${(lat - d).toFixed(4)},${(lon - d).toFixed(4)},${(lat + d).toFixed(4)},${(lon + d).toFixed(4)}`;
+    const q =
+      `[out:json][timeout:25];(` +
+      `node["building"="warehouse"](${bbox});way["building"="warehouse"](${bbox});` +
+      `node["industrial"="warehouse"](${bbox});way["industrial"="warehouse"](${bbox});` +
+      `node["man_made"="warehouse"](${bbox});way["man_made"="warehouse"](${bbox});` +
+      `node["landuse"="port"](${bbox});way["landuse"="port"](${bbox});` +
+      `node["industrial"="port"](${bbox});way["industrial"="port"](${bbox});` +
+      `node["amenity"="ferry_terminal"](${bbox});way["amenity"="ferry_terminal"](${bbox});` +
+      `node["railway"="yard"](${bbox});way["railway"="yard"](${bbox});` +
+      `node["aeroway"="aerodrome"](${bbox});way["aeroway"="aerodrome"](${bbox});` +
+      `);out center 300;`;
+    const GROUPS: Record<string, string[]> = {
+      warehouses: ['warehouse'],
+      ports: ['port'],
+      ferryTerminals: ['ferry_terminal'],
+      railYards: ['yard'],
+      airfields: ['aerodrome'],
+    };
+    try {
+      const { ep, elements, remark } = await raceOverpassForPoint(q, lat, lon);
+      // Overpass answers HTTP 200 with an empty element list and a remark on
+      // runtime errors (busy, timeout): that is a FAILURE, not an honest zero.
+      // Same guard as the general census, surfaced verbatim.
+      if (remark && elements.length === 0) {
+        throw new Error(String(remark).replace('runtime error: ', ''));
+      }
+      const counts: Record<string, number> = { warehouses: 0, ports: 0, ferryTerminals: 0, railYards: 0, airfields: 0 };
+      const groups: Record<string, LogisticsRow[]> = { warehouses: [], ports: [], ferryTerminals: [], railYards: [], airfields: [] };
+      let total = 0;
+      let truncated = false;
+      if (elements.length >= 300) truncated = true;
+      for (const raw of elements) {
+        const el = raw as { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> };
+        const tags = el.tags ?? {};
+        const kind = tags.building ?? tags.industrial ?? tags.man_made ?? tags.landuse ?? tags.amenity ?? tags.railway ?? tags.aeroway ?? '';
+        let group: string | null = null;
+        for (const [g, kinds] of Object.entries(GROUPS)) {
+          if (kinds.includes(kind)) { group = g; break; }
+        }
+        if (!group) continue;
+        const la = el.lat ?? el.center?.lat;
+        const lo = el.lon ?? el.center?.lon;
+        if (typeof la !== 'number' || typeof lo !== 'number') continue;
+        total += 1;
+        counts[group] += 1;
+        const name = tags['name:en'] ?? tags.name ?? '';
+        if (name && groups[group].length < 8) {
+          groups[group].push({
+            group,
+            kind,
+            name,
+            distanceKm: Math.round(haversineKm(lat, lon, la, lo) * 100) / 100,
+            lat: la,
+            lon: lo,
+          });
+        }
+      }
+      return { radiusKm, counts, groups, total, truncated, source: ep };
+    } catch (e) {
+      console.error('[logisticsInfra] failed:', (e as Error).message);
+      return { radiusKm: 15, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: (e as Error).message };
+    }
+  })();
+
+  const marine = await (async (): Promise<LogisticsMarine | null> => {
+    try {
+      const u = `https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}` +
+        '&current=wave_height,wave_period,sea_surface_temperature&daily=wave_height_max&forecast_days=7&timezone=auto';
+      const r = await fetchWithTimeout(u, 12000);
+      if (!r.ok) throw new Error(`Open-Meteo Marine HTTP ${r.status}`);
+      const j = await r.json();
+      const c = j.current ?? {};
+      const d = j.daily ?? {};
+      const waveHeight = typeof c.wave_height === 'number' ? c.wave_height : null;
+      const daily = Array.isArray(d.time)
+        ? d.time.map((t: string, i: number) => ({ date: t, waveHeightMaxM: d.wave_height_max?.[i] ?? null }))
+        : [];
+      const anyDaily = daily.some((x) => x.waveHeightMaxM != null);
+      if (waveHeight == null && !anyDaily) {
+        return {
+          available: false,
+          reason: 'No marine model grid cell covers this point (inland or enclosed basin without wave coverage): reported as unavailable, never as zero sea state.',
+          current: { time: c.time ?? null, waveHeightM: null, wavePeriodS: null, seaSurfaceTempC: null },
+          daily: [],
+          opsNote: null,
+          attribution: 'Open-Meteo Marine API, CC BY 4.0',
+        };
+      }
+      let opsNote: string | null = null;
+      if (waveHeight != null) {
+        if (waveHeight >= 4) opsNote = `Wave height ${waveHeight} m: very rough sea state, heavy weather port operations screening flag (generic heuristic).`;
+        else if (waveHeight >= 2.5) opsNote = `Wave height ${waveHeight} m: rough sea state where loading operations commonly face restrictions (generic heuristic).`;
+        else if (waveHeight >= 1.0) opsNote = `Wave height ${waveHeight} m: moderate sea state (generic heuristic).`;
+        else opsNote = `Wave height ${waveHeight} m: calm workable sea state (generic heuristic).`;
+      }
+      return {
+        available: true,
+        current: { time: c.time ?? null, waveHeightM: waveHeight, wavePeriodS: typeof c.wave_period === 'number' ? c.wave_period : null, seaSurfaceTempC: typeof c.sea_surface_temperature === 'number' ? c.sea_surface_temperature : null },
+        daily,
+        opsNote,
+        attribution: 'Open-Meteo Marine API, CC BY 4.0',
+      };
+    } catch (e) {
+      console.error('[logisticsMarine] failed:', (e as Error).message);
+      return null;
+    }
+  })();
+
+  const opsWeather = await (async (): Promise<LogisticsOpsWeather | null> => {
+    try {
+      const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+        '&current=wind_speed_10m,wind_gusts_10m,precipitation&daily=wind_gusts_10m_max,precipitation_sum&forecast_days=7&timezone=auto';
+      const r = await fetchWithTimeout(u, 10000);
+      if (!r.ok) throw new Error(`Open-Meteo HTTP ${r.status}`);
+      const j = await r.json();
+      const c = j.current ?? {};
+      const d = j.daily ?? {};
+      const days = Array.isArray(d.time)
+        ? d.time.map((t: string, i: number) => ({ date: t, gustsMaxKmh: d.wind_gusts_10m_max?.[i] ?? null, precipMm: d.precipitation_sum?.[i] ?? null }))
+        : [];
+      const gusty = days.slice(0, 3).filter((x) => (x.gustsMaxKmh ?? 0) >= 60).sort((a, b) => (b.gustsMaxKmh ?? 0) - (a.gustsMaxKmh ?? 0))[0];
+      const wet = days.slice(0, 3).filter((x) => (x.precipMm ?? 0) >= 10).sort((a, b) => (b.precipMm ?? 0) - (a.precipMm ?? 0))[0];
+      let opsNote: string | null = null;
+      if (gusty) opsNote = `Gusts up to ${gusty.gustsMaxKmh} km/h on ${gusty.date}: road bridge, high-side vehicle and crane operation advisories commonly start near this range (generic heuristic, not an official warning).`;
+      else if (wet) opsNote = `Precipitation up to ${wet.precipMm} mm on ${wet.date}: outdoor loading and yard operations may slow down (generic heuristic).`;
+      return {
+        available: true,
+        current: { windKmh: c.wind_speed_10m ?? null, gustsKmh: c.wind_gusts_10m ?? null, precipMm: c.precipitation ?? null },
+        days,
+        opsNote,
+        attribution: 'Open-Meteo forecast, CC BY 4.0',
+      };
+    } catch (e) {
+      console.error('[logisticsOpsWeather] failed:', (e as Error).message);
+      return null;
+    }
+  })();
+
+  return { infra, marine, opsWeather, coverageNote, sources };
+}
+
 // ---------- route ----------
 
 export async function GET(req: NextRequest) {
@@ -784,7 +1003,7 @@ export async function GET(req: NextRequest) {
   const revData = rev[0].status === 'fulfilled' ? rev[0].value : null;
   const placeName = revData?.city ?? revData?.state ?? revData?.country ?? null;
 
-  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime] = await Promise.allSettled([
+  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime, logistics] = await Promise.allSettled([
     weatherNow(lat, lon),
     rainEnsembleMini(lat, lon),
     floodOutlook(lat, lon),
@@ -795,6 +1014,7 @@ export async function GET(req: NextRequest) {
     localNews(placeName),
     osmFeaturesContext(lat, lon),
     crimeContext(lat, lon, revData?.countryCode ?? null),
+    logisticsContext(lat, lon),
   ]);
 
   const errors: Record<string, string> = {};
@@ -818,6 +1038,7 @@ export async function GET(req: NextRequest) {
     news: news.status === 'fulfilled' ? news.value : { items: [], window: null, error: (news.reason as Error).message, attribution: 'GDELT 2.0 DOC API' },
     osmFeatures: osmFeatures.status === 'fulfilled' ? osmFeatures.value : { radiusKm: 2, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: osmFeatures.status === 'rejected' ? (osmFeatures.reason as Error).message : null },
     crime: crime.status === 'fulfilled' ? crime.value : { available: false, reason: (crime.reason as Error).message, monthsUsed: [], unpublishedMonths: [], total: 0, perMonth: [], trendPct: null, categories: [], topStreets: [], hotspots: [], hexResolution: 0, hexAreaKm2: 0, coverageNote: '', source: 'data.police.uk', error: (crime.reason as Error).message },
+    logistics: logistics.status === 'fulfilled' ? logistics.value : null,
     errors,
     fetchedAt: Date.now(),
   };

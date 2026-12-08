@@ -212,6 +212,9 @@ function BriefCard({ s }: { s: Summary }) {
     ['OSM features nearby', num(s.osmFeatureCount) != null ? String(num(s.osmFeatureCount)) : 'n/a'],
     ['UK street crime census', num(s.crimeCensusTotal) != null ? `${num(s.crimeCensusTotal)} crimes${s.crimeCensusMonths ? `, months ${s.crimeCensusMonths}` : ''}` : 'n/a (outside UK or unavailable)'],
     ['Archive pixel probe', str(s.archivePixelDate, '') ? `${str(s.archivePixelSensor, 'unknown sensor')}, ${str(s.archivePixelDate, '')}${num(s.archivePixelNdvi) != null ? `, NDVI ${(num(s.archivePixelNdvi) as number).toFixed(2)}` : ''}` : 'n/a (not probed)'],
+    ['Logistics facilities nearby', num(s.logisticsTotal) != null ? `${num(s.logisticsTotal)} mapped (OSM 15 km)${str(s.logisticsCounts, '') ? `: ${str(s.logisticsCounts, '')}` : ''}` : 'n/a (census unavailable)'],
+    ['Ops gusts max (3 days)', num(s.logisticsGustsMaxKmh) != null ? `${num(s.logisticsGustsMaxKmh)} km/h` : 'n/a'],
+    ['Sea state (marine grid)', num(s.logisticsMarineWaveM) != null ? `wave ${num(s.logisticsMarineWaveM)} m` : 'n/a (inland or unavailable)'],
     ['Local stories', num(s.newsCount) != null ? String(num(s.newsCount)) : 'n/a'],
   ]
   const errs = Array.isArray(s.sourceErrors) ? (s.sourceErrors as string[]) : []

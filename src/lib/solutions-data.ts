@@ -637,11 +637,12 @@ export const INDUSTRIES: Industry[] = [
  blurb:
  'Fleet routing, depot and hub location, service-area analysis and network optimization.',
  platform: {
- status: 'next',
- via: 'Data Library (planned)',
- note: 'Not served today. Valhalla, VROOM and OR-Tools are production-grade free engines, the listed open stack for routing and optimization.',
+ status: 'partial',
+ via: 'Place Intel',
+ note: 'PARTIAL: the logistics context section runs today for any point in Place Intel (all keyless): a 15 km Overpass census of mapped warehouses, port land, ferry terminals, freight rail yards and airfields with honest truncation, plus real operations weather (current wind and gusts, 7-day gust and precipitation maximums) and, for coastal points, real marine conditions from the Open-Meteo Marine API (wave height, period, sea surface temperature) with clearly labeled heuristic screening notes. Zero mapped features is reported as zero mapped, not zero reality; no proprietary AIS or fleet feeds are claimed. Depot location scoring, fleet routing and VRP optimization (Valhalla, VROOM, OR-Tools) remain the listed free stack to integrate next.',
  },
  tools: [
+ { name: 'Open-Meteo Marine', url: 'https://open-meteo.com/en/docs/marine-weather-api' },
  { name: 'Valhalla', url: 'https://github.com/valhalla/valhalla' },
  { name: 'VROOM', url: 'https://github.com/VROOM-Project/vroom' },
  { name: 'OR-Tools', url: 'https://github.com/google/or-tools' },

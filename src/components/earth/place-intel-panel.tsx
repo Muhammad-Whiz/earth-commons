@@ -4,7 +4,7 @@
 // Every number is real and sourced; upstream failures surface verbatim.
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield } from 'lucide-react';
+import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield, Truck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ShareLinkButton } from '@/components/earth/share-button';
 import { Badge } from '@/components/ui/badge';
@@ -85,6 +85,35 @@ export interface PlaceIntelData {
     source: string;
     error?: string;
   };
+  logistics?: {
+    infra: {
+      radiusKm: number;
+      counts: Record<string, number>;
+      groups: Record<string, { group: string; kind: string; name: string; distanceKm: number; lat: number; lon: number }[]>;
+      total: number;
+      truncated: boolean;
+      source: string;
+      error?: string;
+    };
+    marine: {
+      available: boolean;
+      reason?: string;
+      current: { time?: string | null; waveHeightM: number | null; wavePeriodS: number | null; seaSurfaceTempC: number | null };
+      daily: { date: string; waveHeightMaxM: number | null }[];
+      opsNote: string | null;
+      attribution: string;
+    } | null;
+    opsWeather: {
+      available: boolean;
+      reason?: string;
+      current: { windKmh: number | null; gustsKmh: number | null; precipMm: number | null };
+      days: { date: string; gustsMaxKmh: number | null; precipMm: number | null }[];
+      opsNote: string | null;
+      attribution: string;
+    } | null;
+    coverageNote: string;
+    sources: string[];
+  } | null;
   errors: Record<string, string>;
   fetchedAt: number;
   cached?: boolean;
@@ -238,6 +267,37 @@ function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
   } else if (d.crime && !d.crime.available && d.crime.error) {
     rows.push(`<h2>Street crime census (UK)</h2><p class="muted">Section unavailable this request: ${esc(d.crime.error)}</p>`);
   }
+  if (d.logistics) {
+    const li = d.logistics.infra;
+    if (li.error) {
+      rows.push(`<h2>Logistics and freight</h2><p class="muted">Infrastructure census unavailable this request: ${esc(li.error)}</p>`);
+    } else {
+      const cnt = li.counts;
+      const parts = [
+        `${cnt.warehouses ?? 0} warehouses`, `${cnt.ports ?? 0} port areas`, `${cnt.ferryTerminals ?? 0} ferry terminals`,
+        `${cnt.railYards ?? 0} freight rail yards`, `${cnt.airfields ?? 0} airfields`,
+      ];
+      rows.push(`<h2>Logistics and freight within ${li.radiusKm} km</h2><p>${esc(parts.join(' | '))}${li.truncated ? ' (result capped, honest truncation: counts are a floor)' : ''}.</p>`);
+      const near = Object.values(li.groups).flat().sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6);
+      if (near.length) rows.push(`<ul>${near.map((x) => `<li>${esc(x.name)} (${esc(x.kind)}, ${x.distanceKm} km)</li>`).join('')}</ul>`);
+    }
+    const ow = d.logistics.opsWeather;
+    if (ow?.available) {
+      const g3 = ow.days.slice(0, 3).map((x) => `${x.date.slice(5)}: ${x.gustsMaxKmh ?? '?'} km/h`).join(' | ');
+      rows.push(`<p>Ops weather: wind ${fmt(ow.current.windKmh, ' km/h')}, gusts ${fmt(ow.current.gustsKmh, ' km/h')} now; daily max gusts next 3 days: ${esc(g3)}.</p>`);
+      if (ow.opsNote) rows.push(`<p class="muted">${esc(ow.opsNote)}</p>`);
+    } else if (ow && !ow.available && ow.reason) {
+      rows.push(`<p class="muted">Ops weather unavailable this request: ${esc(ow.reason)}</p>`);
+    }
+    const m = d.logistics.marine;
+    if (m?.available) {
+      rows.push(`<p>Sea state at the nearest marine grid cell: wave height ${fmt(m.current.waveHeightM, ' m')}, period ${fmt(m.current.wavePeriodS, ' s')}, sea surface ${fmt(m.current.seaSurfaceTempC, ' C')}.</p>`);
+      if (m.opsNote) rows.push(`<p class="muted">${esc(m.opsNote)}</p>`);
+    } else if (m && !m.available && m.reason) {
+      rows.push(`<p class="muted">Marine context: ${esc(m.reason)}</p>`);
+    }
+    rows.push(`<p class="muted">${esc(d.logistics.coverageNote)}</p>`);
+  }
   if (probe) {
     if (probe.available && probe.rgb) {
       rows.push(`<h2>Archive pixel probe (${esc(probe.sensor)}, ${esc(probe.date)})</h2>`);
@@ -252,7 +312,7 @@ function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
   if (d.news?.items?.length) {
     rows.push(`<h2>Recent local news (${esc(d.news.window)} window, GDELT)</h2><ul>${d.news.items.slice(0, 8).map((n) => `<li>${esc(n.title)} (${esc(n.domain ?? '')})</li>`).join('')}</ul>`);
   }
-  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
+  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | logistics census via Overpass (ODbL) + Open-Meteo Marine + Open-Meteo ops forecast | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
   rows.push('<p class="muted">Screening-grade briefing from open data. Not an official warning product: always confirm with your national meteorological or disaster management authority.</p>');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Place Brief</title><style>
     body { font-family: Georgia, serif; max-width: 640px; margin: 40px auto; color: #1a2b22; line-height: 1.5; }
@@ -387,6 +447,20 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   archivePixelDate: probe.status === 'done' && probe.result?.available ? probe.result.date : '',
                   archivePixelNdvi: probe.status === 'done' && probe.result?.available ? probe.result.ndvi : null,
                   archivePixelRgb: probe.status === 'done' && probe.result?.available && probe.result.rgb ? probe.result.rgb.join(',') : '',
+                  logisticsTotal: data.logistics && !data.logistics.infra.error ? data.logistics.infra.total : null,
+                  logisticsCounts: data.logistics && !data.logistics.infra.error
+                    ? [
+                        `warehouses ${data.logistics.infra.counts.warehouses ?? 0}`,
+                        `ports ${data.logistics.infra.counts.ports ?? 0}`,
+                        `ferry ${data.logistics.infra.counts.ferryTerminals ?? 0}`,
+                        `rail yards ${data.logistics.infra.counts.railYards ?? 0}`,
+                        `airfields ${data.logistics.infra.counts.airfields ?? 0}`,
+                      ].join(' | ').slice(0, 80)
+                    : '',
+                  logisticsGustsMaxKmh: data.logistics?.opsWeather?.available
+                    ? Math.max(0, ...data.logistics.opsWeather.days.slice(0, 3).map((x) => x.gustsMaxKmh ?? 0))
+                    : null,
+                  logisticsMarineWaveM: data.logistics?.marine?.available ? data.logistics.marine.current.waveHeightM : null,
                   newsCount: data.news?.items?.length ?? 0,
                   sourceErrors: Object.entries(data.errors ?? {})
                     .slice(0, 10)
@@ -634,6 +708,65 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   </div>
                 )}
                 <p className="text-[10px] text-muted-foreground mt-1">Live OpenStreetMap census via Overpass (ODbL): amenities, tourism, historic, infrastructure, power, rail stops, airfields, buildings.</p>
+              </Section>
+            )}
+
+            {d.logistics && (
+              <Section icon={<Truck className="h-3.5 w-3.5" />} title={`Logistics and freight within ${d.logistics.infra.radiusKm} km`}>
+                {d.logistics.infra.error ? (
+                  <p className="text-xs text-amber-600">Infrastructure census failed this request: {d.logistics.infra.error}</p>
+                ) : d.logistics.infra.total === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No mapped warehouses, port land, ferry terminals, freight rail yards or airfields in this radius: zero mapped features here, not zero reality (OSM coverage varies).
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap gap-1">
+                      {([
+                        ['warehouses', 'warehouses'], ['ports', 'port areas'], ['ferryTerminals', 'ferry terminals'],
+                        ['railYards', 'rail yards'], ['airfields', 'airfields'],
+                      ] as [string, string][]).filter(([k]) => (d.logistics?.infra.counts[k] ?? 0) > 0).map(([k, label]) => (
+                        <Badge key={k} variant="secondary" className="text-[10px] gap-1">
+                          {d.logistics?.infra.counts[k]} {label}
+                        </Badge>
+                      ))}
+                    </div>
+                    {d.logistics.infra.truncated && (
+                      <p className="text-[10px] text-amber-600">Result capped at 300 elements: counts are a floor, not an exact total.</p>
+                    )}
+                    {Object.values(d.logistics.infra.groups).flat().sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6).map((x, i) => (
+                      <p key={x.group + x.name + i} className="text-xs">
+                        {x.name} <span className="text-[10px] text-muted-foreground">({x.kind}, {x.distanceKm} km)</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+                {d.logistics.opsWeather?.available ? (
+                  <div className="mt-2">
+                    <p className="text-xs tnum">
+                      Ops weather: wind {d.logistics.opsWeather.current.windKmh ?? '?'} km/h, gusts {d.logistics.opsWeather.current.gustsKmh ?? '?'} km/h now; daily max gusts next 3 days: {d.logistics.opsWeather.days.slice(0, 3).map((x) => x.gustsMaxKmh ?? '?').join(' / ')} km/h
+                    </p>
+                    {d.logistics.opsWeather.opsNote && (
+                      <p className="text-[10px] text-amber-600 mt-1">{d.logistics.opsWeather.opsNote}</p>
+                    )}
+                  </div>
+                ) : d.logistics.opsWeather && !d.logistics.opsWeather.available ? (
+                  <p className="text-[10px] text-amber-600 mt-2">Ops weather unavailable this request: {d.logistics.opsWeather.reason}</p>
+                ) : null}
+                {d.logistics.marine?.available ? (
+                  <div className="mt-2">
+                    <p className="text-xs tnum">
+                      Sea state, nearest marine grid cell: wave {d.logistics.marine.current.waveHeightM ?? '?'} m, period {d.logistics.marine.current.wavePeriodS ?? '?'} s, sea surface {d.logistics.marine.current.seaSurfaceTempC ?? '?'} C
+                    </p>
+                    {d.logistics.marine.opsNote && (
+                      <p className="text-[10px] text-amber-600 mt-1">{d.logistics.marine.opsNote}</p>
+                    )}
+                    <p className="text-[10px] text-muted-foreground mt-1">7-day wave max: {d.logistics.marine.daily.slice(0, 7).map((x) => `${x.date.slice(5)} ${x.waveHeightMaxM ?? '?'}`).join(' / ')} m</p>
+                  </div>
+                ) : d.logistics.marine && !d.logistics.marine.available ? (
+                  <p className="text-[10px] text-muted-foreground mt-2">{d.logistics.marine.reason}</p>
+                ) : null}
+                <p className="text-[10px] text-muted-foreground mt-1">{d.logistics.coverageNote}</p>
               </Section>
             )}
 

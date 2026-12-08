@@ -708,3 +708,18 @@ model LicenseInterest {
 
  @@index([kind, createdAt])
 }
+
+// ---------- Shared upstream source cache ----------
+// Cross-instance L2 cache for heavy keyless upstream responses (ERA5 archive,
+// Place Intel composition). Serverless instances do not share the in-process
+// memory caches, so identical cells re-fetched per instance burned the free
+// daily quotas of Open-Meteo and Overpass; this table shares one fetch across
+// all instances with the same TTL semantics the routes already had.
+model SourceCache {
+ key String @id // route + grid cell + parameters, versioned
+ payload String // JSON of the stored response
+ fetchedAt DateTime @default(now())
+ expiresAt DateTime
+
+ @@index([expiresAt])
+}
