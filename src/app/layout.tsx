@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Source_Sans_3, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProviders } from "@/components/auth/providers";
 import { AnalyticsBeacon } from "@/components/earth/analytics-beacon";
+import { PwaShell } from "@/components/earth/pwa-shell";
 
 const display = Fraunces({
   variable: "--font-display",
@@ -24,9 +25,14 @@ const mono = JetBrains_Mono({
 
 export const SITE_URL = "https://earth-commons-ruby.vercel.app";
 
+export const viewport: Viewport = {
+  themeColor: "#0b0f0b",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   applicationName: "EARTH COMMONS",
+  manifest: "/manifest.webmanifest",
   title: {
     default: "EARTH COMMONS: Geography for Humanity",
     template: "%s | EARTH COMMONS",
@@ -158,6 +164,7 @@ export default function RootLayout({
           <AppProviders>
             {children}
             <AnalyticsBeacon />
+            <PwaShell />
             <Toaster />
           </AppProviders>
         </ThemeProvider>
