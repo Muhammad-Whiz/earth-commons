@@ -211,6 +211,7 @@ function BriefCard({ s }: { s: Summary }) {
     ['Volcanoes nearby', num(s.volcanoCount) != null ? String(num(s.volcanoCount)) : 'n/a'],
     ['OSM features nearby', num(s.osmFeatureCount) != null ? String(num(s.osmFeatureCount)) : 'n/a'],
     ['UK street crime census', num(s.crimeCensusTotal) != null ? `${num(s.crimeCensusTotal)} crimes${s.crimeCensusMonths ? `, months ${s.crimeCensusMonths}` : ''}` : 'n/a (outside UK or unavailable)'],
+    ['Archive pixel probe', str(s.archivePixelDate, '') ? `${str(s.archivePixelSensor, 'unknown sensor')}, ${str(s.archivePixelDate, '')}${num(s.archivePixelNdvi) != null ? `, NDVI ${(num(s.archivePixelNdvi) as number).toFixed(2)}` : ''}` : 'n/a (not probed)'],
     ['Local stories', num(s.newsCount) != null ? String(num(s.newsCount)) : 'n/a'],
   ]
   const errs = Array.isArray(s.sourceErrors) ? (s.sourceErrors as string[]) : []

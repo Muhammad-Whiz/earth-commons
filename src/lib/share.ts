@@ -123,6 +123,10 @@ export const PlaceBriefInput = z.object({
   osmFeatureCount: z.number().int().min(0).max(1000000).nullable(),
   crimeCensusTotal: z.number().int().min(0).max(1000000).nullable(),
   crimeCensusMonths: z.string().trim().max(40),
+  archivePixelSensor: z.string().trim().max(80),
+  archivePixelDate: z.string().trim().max(10),
+  archivePixelNdvi: z.number().finite().min(-1).max(1).nullable(),
+  archivePixelRgb: z.string().trim().max(24),
   newsCount: z.number().int().min(0).max(10000),
   sourceErrors: z.array(z.string().trim().min(1).max(80)).max(10),
 })

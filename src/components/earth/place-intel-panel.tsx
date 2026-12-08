@@ -3,6 +3,7 @@
 // Place Intel: click anywhere on the map, get a prediction-grade briefing for that exact point.
 // Every number is real and sourced; upstream failures surface verbatim.
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ShareLinkButton } from '@/components/earth/share-button';
@@ -147,7 +148,32 @@ function RainBars({ hours }: { hours: { time: string; mm: number; prob: number |
   );
 }
 
-function exportPdf(d: PlaceIntelData) {
+/** Archive pixel probe result (/api/archive/pixel): the exact GIBS pixel under the point. */
+export interface PixelProbeResult {
+  available: boolean;
+  reason?: string;
+  lat: number;
+  lon: number;
+  date: string;
+  layer: string;
+  layerTitle: string;
+  sensor: string;
+  tileZoom: number;
+  resolutionNote: string;
+  tile: { z: number; x: number; y: number };
+  upstream: { status: number; latencyMs: number };
+  rgb: number[] | null;
+  alpha: number | null;
+  ndvi: number | null;
+  ndviFormula: string | null;
+  qualityNotes: string[];
+  cached: boolean;
+  fetchedAt: number;
+}
+
+type PixelProbeState = { status: 'idle' | 'loading' | 'done' | 'error'; result?: PixelProbeResult; error?: string };
+
+function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
   const fmt = (n: unknown, unit = '') => (n == null ? 'n/a' : `${n}${unit}`);
   const w = d.weather, f = d.flood, c = d.climate;
@@ -212,10 +238,21 @@ function exportPdf(d: PlaceIntelData) {
   } else if (d.crime && !d.crime.available && d.crime.error) {
     rows.push(`<h2>Street crime census (UK)</h2><p class="muted">Section unavailable this request: ${esc(d.crime.error)}</p>`);
   }
+  if (probe) {
+    if (probe.available && probe.rgb) {
+      rows.push(`<h2>Archive pixel probe (${esc(probe.sensor)}, ${esc(probe.date)})</h2>`);
+      rows.push(`<p>Exact pixel at ${probe.lat.toFixed(3)}, ${probe.lon.toFixed(3)}: rgb(${probe.rgb.join(', ')})${probe.ndvi != null ? `, NDVI ${probe.ndvi.toFixed(2)}` : ''}.</p>`);
+      if (probe.qualityNotes.length) rows.push(`<p class="muted">${esc(probe.qualityNotes.join(' '))}</p>`);
+      rows.push(`<p class="muted">${esc(probe.resolutionNote)}</p>`);
+      if (probe.ndviFormula) rows.push(`<p class="muted">${esc(probe.ndviFormula)}</p>`);
+    } else {
+      rows.push(`<h2>Archive pixel probe (${esc(probe.sensor)})</h2><p class="muted">Section unavailable this request: ${esc(probe.reason ?? 'no data')}</p>`);
+    }
+  }
   if (d.news?.items?.length) {
     rows.push(`<h2>Recent local news (${esc(d.news.window)} window, GDELT)</h2><ul>${d.news.items.slice(0, 8).map((n) => `<li>${esc(n.title)} (${esc(n.domain ?? '')})</li>`).join('')}</ul>`);
   }
-  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
+  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
   rows.push('<p class="muted">Screening-grade briefing from open data. Not an official warning product: always confirm with your national meteorological or disaster management authority.</p>');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Place Brief</title><style>
     body { font-family: Georgia, serif; max-width: 640px; margin: 40px auto; color: #1a2b22; line-height: 1.5; }
@@ -267,6 +304,29 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
       return j;
     },
   });
+
+  // Archive pixel probe (Phase 11 depth): on-demand real GIBS pixel read for
+  // this exact point. On demand because one probe fetches + decodes a 256 px
+  // tile server-side and the briefing wave already carries ten sources.
+  const [probeLayer, setProbeLayer] = useState('modis-terra-721');
+  const [probeDate, setProbeDate] = useState('');
+  const [probe, setProbe] = useState<PixelProbeState>({ status: 'idle' });
+  const runPixelProbe = async () => {
+    if (!point) return;
+    setProbe({ status: 'loading' });
+    try {
+      const datePart = probeDate ? `&date=${probeDate}` : '';
+      const r = await fetch(`/api/archive/pixel?lat=${point.lat}&lon=${point.lng}&layer=${probeLayer}${datePart}`);
+      const j = (await r.json().catch(() => null)) as (PixelProbeResult & { error?: string }) | null;
+      if (!r.ok || !j) {
+        setProbe({ status: 'error', error: j?.error ?? `Archive pixel HTTP ${r.status}` });
+        return;
+      }
+      setProbe({ status: 'done', result: j });
+    } catch (err) {
+      setProbe({ status: 'error', error: (err as Error).message });
+    }
+  };
 
   if (!point) return null;
   const d = data;
@@ -323,6 +383,10 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   osmFeatureCount: data.osmFeatures?.total ?? 0,
                   crimeCensusTotal: data.crime?.available ? data.crime.total : null,
                   crimeCensusMonths: data.crime?.available ? data.crime.monthsUsed.join(',') : '',
+                  archivePixelSensor: probe.status === 'done' && probe.result?.available ? probe.result.sensor : '',
+                  archivePixelDate: probe.status === 'done' && probe.result?.available ? probe.result.date : '',
+                  archivePixelNdvi: probe.status === 'done' && probe.result?.available ? probe.result.ndvi : null,
+                  archivePixelRgb: probe.status === 'done' && probe.result?.available && probe.result.rgb ? probe.result.rgb.join(',') : '',
                   newsCount: data.news?.items?.length ?? 0,
                   sourceErrors: Object.entries(data.errors ?? {})
                     .slice(0, 10)
@@ -332,7 +396,7 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
             />
           )}
           {data && (
-            <Button variant="ghost" size="icon" aria-label="Export Place Brief as PDF" onClick={() => exportPdf(data)}>
+            <Button variant="ghost" size="icon" aria-label="Export Place Brief as PDF" onClick={() => exportPdf(data, probe.status === 'done' ? probe.result ?? null : null)}>
               <Printer className="h-4 w-4" />
             </Button>
           )}
@@ -614,6 +678,64 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                 <p className="text-[10px] text-muted-foreground">Source: {d.crime.source}.</p>
               </Section>
             )}
+
+            <Section icon={<Satellite className="h-3.5 w-3.5" />} title="Archive pixel probe">
+              <p className="text-[10px] text-muted-foreground">
+                Reads the exact NASA GIBS satellite pixel under this point for a past date, server-side: real color, and a real NDVI from the bands 7-2-1 composite. Never a placeholder.
+              </p>
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                <select
+                  value={probeLayer}
+                  onChange={(e) => setProbeLayer(e.target.value)}
+                  className="h-7 rounded-md border bg-background text-[11px] px-1.5"
+                  aria-label="Satellite layer"
+                >
+                  <option value="modis-terra-721">MODIS Terra 7-2-1 (NDVI)</option>
+                  <option value="modis-terra-true">MODIS Terra true color</option>
+                  <option value="viirs-noaa20-true">VIIRS NOAA-20 true color (recent)</option>
+                </select>
+                <input
+                  type="date"
+                  value={probeDate}
+                  onChange={(e) => setProbeDate(e.target.value)}
+                  className="h-7 rounded-md border bg-background text-[11px] px-1.5"
+                  aria-label="Probe date (empty: layer default)"
+                />
+                <Button size="sm" variant="outline" className="h-7 text-[11px]" onClick={runPixelProbe} disabled={probe.status === 'loading'}>
+                  {probe.status === 'loading' ? <Loader2 className="h-3 w-3 animate-spin" /> : <Satellite className="h-3 w-3" />}
+                  Probe pixel
+                </Button>
+              </div>
+              {probe.status === 'error' && <p className="text-xs text-amber-600 mt-1.5">{probe.error}</p>}
+              {probe.status === 'done' && probe.result && (
+                <div className="space-y-1 mt-1.5">
+                  {probe.result.available && probe.result.rgb ? (
+                    <>
+                      <div className="flex items-center gap-2">
+                        <span className="h-6 w-6 rounded border shrink-0" style={{ backgroundColor: `rgb(${probe.result.rgb.join(',')})` }} aria-hidden="true" />
+                        <p className="text-xs">
+                          rgb({probe.result.rgb.join(', ')}) at {probe.result.lat.toFixed(3)}, {probe.result.lon.toFixed(3)} on {probe.result.date}
+                        </p>
+                      </div>
+                      {probe.result.ndvi != null && (
+                        <p className="text-xs">
+                          NDVI <span className="font-semibold">{probe.result.ndvi.toFixed(2)}</span> from {probe.result.sensor}
+                        </p>
+                      )}
+                      {probe.result.qualityNotes.map((n, i) => (
+                        <p key={i} className="text-[10px] text-amber-600">{n}</p>
+                      ))}
+                      {probe.result.ndviFormula && <p className="text-[10px] text-muted-foreground">{probe.result.ndviFormula}</p>}
+                      <p className="text-[10px] text-muted-foreground">
+                        {probe.result.resolutionNote} | tile z{probe.result.tile.z}/{probe.result.tile.x}/{probe.result.tile.y} | upstream {probe.result.upstream.status} in {probe.result.upstream.latencyMs} ms{probe.result.cached ? ' | cached' : ''}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-xs text-amber-600">{probe.result.reason}</p>
+                  )}
+                </div>
+              )}
+            </Section>
 
             <Section icon={<Newspaper className="h-3.5 w-3.5" />} title="Recent local news">
               {d.news?.items?.length ? (
