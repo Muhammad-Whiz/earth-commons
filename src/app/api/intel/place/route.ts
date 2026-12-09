@@ -335,7 +335,18 @@ async function raceOverpass(q: string, endpoints: string[]): Promise<{ ep: strin
    body: 'data=' + encodeURIComponent(q),
   });
   if (!r.ok) throw new Error(`${ep} HTTP ${r.status}`);
-  const j = await r.json();
+  // Overpass error documents (mirror backend outages, QL errors) come back as
+  // XML even when out:json was requested; parsing that as JSON throws a
+  // confusing "Unexpected token '<'" wrapper that hides the real cause. Pull
+  // the verbatim runtime error line out of the XML body and surface it.
+  const raw = await r.text();
+  let j: { elements?: unknown[]; remark?: string };
+  try {
+    j = JSON.parse(raw) as { elements?: unknown[]; remark?: string };
+  } catch {
+    const m = raw.match(/runtime error[^<]*/);
+    throw new Error(m ? `${ep}: ${m[0].trim()}` : `${ep}: non-JSON response (HTTP ${r.status})`);
+  }
   return { ep, elements: (j.elements ?? []) as unknown[], remark: (j.remark as string) ?? undefined };
  });
  const epErrors: string[] = [];
