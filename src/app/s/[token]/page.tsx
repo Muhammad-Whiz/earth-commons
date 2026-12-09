@@ -223,6 +223,9 @@ function BriefCard({ s }: { s: Summary }) {
     ['Sea state (marine grid)', num(s.logisticsMarineWaveM) != null ? `wave ${num(s.logisticsMarineWaveM)} m` : 'n/a (inland or unavailable)'],
     ['Indoor mapping facilities nearby', num(s.indoorFacilitiesTotal) != null ? `${num(s.indoorFacilitiesTotal)} mapped (OSM 10 km)${str(s.indoorFacilitiesCounts, '') ? `: ${str(s.indoorFacilitiesCounts, '')}` : ''}` : 'n/a (census unavailable)'],
     ['Indoor detail mapped at point', num(s.indoorDetailTagged) != null ? `${num(s.indoorDetailTagged)} indoor-tagged features within 500 m${num(s.indoorDetailMaxLevels) != null ? `, deepest mapped stack ${num(s.indoorDetailMaxLevels)} levels` : ''}` : 'n/a (probe unavailable)'],
+    ['Seismicity base rate (10y, 100 km)', num(s.insQuakesM45) != null ? `${num(s.insQuakesM45)} quakes M4.5+${num(s.insStrongestMag) != null ? `, strongest M${num(s.insStrongestMag)}` : ''} (USGS, not a forecast)` : 'n/a (USGS unavailable)'],
+    ['Record daily rain (ERA5 20y)', num(s.insRecordPrecipMm) != null ? `${num(s.insRecordPrecipMm)} mm` : 'n/a (archive unavailable)'],
+    ['Record daily gust (ERA5 20y)', num(s.insRecordGustKmh) != null ? `${num(s.insRecordGustKmh)} km/h` : 'n/a (gusts unavailable)'],
     ['Local stories', num(s.newsCount) != null ? String(num(s.newsCount)) : 'n/a'],
   ]
   const errs = Array.isArray(s.sourceErrors) ? (s.sourceErrors as string[]) : []

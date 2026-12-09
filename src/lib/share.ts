@@ -135,6 +135,10 @@ export const PlaceBriefInput = z.object({
   indoorFacilitiesCounts: z.string().trim().max(80),
   indoorDetailTagged: z.number().int().min(0).max(1000000).nullable(),
   indoorDetailMaxLevels: z.number().int().min(1).max(200).nullable(),
+  insQuakesM45: z.number().int().min(0).max(1000000).nullable(),
+  insStrongestMag: z.number().finite().min(0).max(10).nullable(),
+  insRecordPrecipMm: z.number().finite().min(0).max(2000).nullable(),
+  insRecordGustKmh: z.number().finite().min(0).max(400).nullable(),
   newsCount: z.number().int().min(0).max(10000),
   sourceErrors: z.array(z.string().trim().min(1).max(80)).max(10),
 })

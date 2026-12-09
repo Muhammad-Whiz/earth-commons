@@ -4,7 +4,7 @@
 // Every number is real and sourced; upstream failures surface verbatim.
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield, Truck, DoorOpen } from 'lucide-react';
+import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield, Truck, DoorOpen, Umbrella } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ShareLinkButton } from '@/components/earth/share-button';
 import { Badge } from '@/components/ui/badge';
@@ -138,6 +138,33 @@ export interface PlaceIntelData {
       softNote?: string;
       error?: string;
     } | null;
+    coverageNote: string;
+    sources: string[];
+  } | null;
+  insurance?: {
+    seismicity: {
+      radiusKm: number;
+      years: number;
+      counts: { m45: number | null; m60: number | null; m70: number | null };
+      strongest: { mag: number; place: string | null; date: string | null } | null;
+      source: string;
+      error?: string;
+    };
+    extremes: {
+      years: number;
+      annualMaxPrecipMm: { year: string; mm: number; date: string }[];
+      annualMaxGustKmh: { year: string; kmh: number; date: string }[] | null;
+      gustReason: string | null;
+      recordPrecipMm: number | null;
+      recordPrecipDate: string | null;
+      recordGustKmh: number | null;
+      recordGustDate: string | null;
+      gridNote: string;
+      attribution: string;
+      source: string;
+      error?: string;
+    } | null;
+    live: { quakes24h: number; gdacs: number } | null;
     coverageNote: string;
     sources: string[];
   } | null;
@@ -349,6 +376,28 @@ function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
     }
     rows.push(`<p class="muted">${esc(d.indoor.coverageNote)}</p>`);
   }
+  if (d.insurance) {
+    const s = d.insurance.seismicity;
+    if (s.error) {
+      rows.push(`<h2>Insurance and risk screening</h2><p class="muted">Seismicity unavailable this request: ${esc(s.error)}</p>`);
+    } else {
+      const strongest = s.strongest ? `, strongest M${s.strongest.mag}${s.strongest.place ? ` (${esc(s.strongest.place)})` : ''}${s.strongest.date ? ` on ${s.strongest.date}` : ''}` : '';
+      rows.push(`<h2>Insurance and risk screening: seismicity (${s.years}-year base rate, ${s.radiusKm} km)</h2><p>${s.counts.m45 ?? '?'} quakes M4.5+, ${s.counts.m60 ?? '?'} M6+, ${s.counts.m70 ?? '?'} M7+${strongest}. A historical base rate, not a forecast.</p>`);
+    }
+    const x = d.insurance.extremes;
+    if (x) {
+      if (x.recordPrecipMm != null) rows.push(`<p>Record daily precipitation ${x.recordPrecipMm} mm on ${x.recordPrecipDate} (ERA5 ${x.years}-year archive).</p>`);
+      if (x.recordGustKmh != null) rows.push(`<p>Record daily wind gust ${x.recordGustKmh} km/h on ${x.recordGustDate} (ERA5 ${x.years}-year archive).</p>`);
+      if (x.gustReason) rows.push(`<p class="muted">Wind gust history: ${esc(x.gustReason)}</p>`);
+      const last10 = x.annualMaxPrecipMm.slice(-10).map((a) => `${a.year}: ${a.mm}`).join(' | ');
+      if (last10) rows.push(`<p>Annual maximum daily precipitation, last 10 years: ${esc(last10)} mm.</p>`);
+      rows.push(`<p class="muted">${esc(x.gridNote)}</p>`);
+    }
+    if (d.insurance.live) {
+      rows.push(`<p>Live hazard overlay: ${d.insurance.live.quakes24h} earthquakes M2.5+ worldwide in the last 24 h feed, ${d.insurance.live.gdacs} active GDACS events within the ${d.radiusKm} km request radius.</p>`);
+    }
+    rows.push(`<p class="muted">${esc(d.insurance.coverageNote)}</p>`);
+  }
   if (probe) {
     if (probe.available && probe.rgb) {
       rows.push(`<h2>Archive pixel probe (${esc(probe.sensor)}, ${esc(probe.date)})</h2>`);
@@ -363,7 +412,7 @@ function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
   if (d.news?.items?.length) {
     rows.push(`<h2>Recent local news (${esc(d.news.window)} window, GDELT)</h2><ul>${d.news.items.slice(0, 8).map((n) => `<li>${esc(n.title)} (${esc(n.domain ?? '')})</li>`).join('')}</ul>`);
   }
-  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | logistics census via Overpass (ODbL) + Open-Meteo Marine + Open-Meteo ops forecast | indoor mapping census via Overpass (ODbL) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
+  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | logistics census via Overpass (ODbL) + Open-Meteo Marine + Open-Meteo ops forecast | indoor mapping census via Overpass (ODbL) | insurance screening: USGS FDSN + Open-Meteo Archive (ERA5) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
   rows.push('<p class="muted">Screening-grade briefing from open data. Not an official warning product: always confirm with your national meteorological or disaster management authority.</p>');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Place Brief</title><style>
     body { font-family: Georgia, serif; max-width: 640px; margin: 40px auto; color: #1a2b22; line-height: 1.5; }
@@ -525,6 +574,10 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                     : '',
                   indoorDetailTagged: data.indoor?.detail && !data.indoor.detail.error && !data.indoor.detail.softNote ? data.indoor.detail.indoorTagged : null,
                   indoorDetailMaxLevels: data.indoor?.detail && !data.indoor.detail.error && !data.indoor.detail.softNote ? data.indoor.detail.maxLevels : null,
+                  insQuakesM45: data.insurance && !data.insurance.seismicity.error ? data.insurance.seismicity.counts.m45 : null,
+                  insStrongestMag: data.insurance && !data.insurance.seismicity.error && data.insurance.seismicity.strongest ? data.insurance.seismicity.strongest.mag : null,
+                  insRecordPrecipMm: data.insurance?.extremes?.recordPrecipMm ?? null,
+                  insRecordGustKmh: data.insurance?.extremes?.recordGustKmh ?? null,
                   newsCount: data.news?.items?.length ?? 0,
                   sourceErrors: Object.entries(data.errors ?? {})
                     .slice(0, 10)
@@ -884,6 +937,47 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   <p className="text-[10px] text-amber-600 mt-2">Indoor detail probe failed this request: {d.indoor.detail.error}</p>
                 ) : null}
                 <p className="text-[10px] text-muted-foreground mt-1">{d.indoor.coverageNote}</p>
+              </Section>
+            )}
+
+            {d.insurance && (
+              <Section icon={<Umbrella className="h-3.5 w-3.5" />} title={`Insurance and risk screening, seismicity ${d.insurance.seismicity.radiusKm} km`}>
+                {d.insurance.seismicity.error ? (
+                  <p className="text-xs text-amber-600">Seismicity failed this request: {d.insurance.seismicity.error}</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    <p className="text-xs tnum">
+                      {d.insurance.seismicity.counts.m45 ?? '?'} quakes M4.5+, {d.insurance.seismicity.counts.m60 ?? '?'} M6+, {d.insurance.seismicity.counts.m70 ?? '?'} M7+ in {d.insurance.seismicity.years} years
+                      {d.insurance.seismicity.strongest ? `, strongest M${d.insurance.seismicity.strongest.mag}${d.insurance.seismicity.strongest.date ? ` on ${d.insurance.seismicity.strongest.date}` : ''}` : ''}
+                    </p>
+                    {d.insurance.seismicity.strongest?.place && (
+                      <p className="text-[10px] text-muted-foreground">{d.insurance.seismicity.strongest.place}</p>
+                    )}
+                    <p className="text-[10px] text-muted-foreground">Historical base rate from USGS, not a forecast.</p>
+                  </div>
+                )}
+                {d.insurance.extremes ? (
+                  <div className="mt-2">
+                    <p className="text-xs tnum">
+                      Record daily rain {d.insurance.extremes.recordPrecipMm ?? '?'} mm ({d.insurance.extremes.recordPrecipDate ?? '?'}), record gust {d.insurance.extremes.recordGustKmh ?? '?'} km/h ({d.insurance.extremes.recordGustDate ?? '?'})
+                    </p>
+                    <p className="text-[10px] text-muted-foreground mt-1">
+                      Annual max daily rain, last 10 years: {d.insurance.extremes.annualMaxPrecipMm.slice(-10).map((a) => `${a.year} ${a.mm}`).join(' / ')} mm
+                    </p>
+                    {d.insurance.extremes.gustReason && (
+                      <p className="text-[10px] text-amber-600 mt-1">{d.insurance.extremes.gustReason}</p>
+                    )}
+                    <p className="text-[10px] text-muted-foreground mt-1">{d.insurance.extremes.gridNote}</p>
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-amber-600 mt-2">Record extremes unavailable this request (ERA5 archive fetch failed, see server log).</p>
+                )}
+                {d.insurance.live && (
+                  <p className="text-xs tnum mt-2">
+                    Live overlay: {d.insurance.live.quakes24h} quakes M2.5+ in the 24 h feed, {d.insurance.live.gdacs} GDACS events within the {d.radiusKm} km radius
+                  </p>
+                )}
+                <p className="text-[10px] text-muted-foreground mt-1">{d.insurance.coverageNote}</p>
               </Section>
             )}
 

@@ -1177,6 +1177,148 @@ async function indoorContext(lat: number, lon: number): Promise<IndoorResult> {
   return { facilities, detail, coverageNote, sources };
 }
 
+// ---------- insurance and risk context (USGS seismicity + ERA5 record extremes, keyless) ----------
+
+interface InsuranceSeismicity {
+  radiusKm: number;
+  years: number;
+  counts: { m45: number | null; m60: number | null; m70: number | null };
+  strongest: { mag: number; place: string | null; date: string | null } | null;
+  source: string;
+  error?: string;
+}
+
+interface InsuranceExtremes {
+  years: number;
+  annualMaxPrecipMm: { year: string; mm: number; date: string }[];
+  annualMaxGustKmh: { year: string; kmh: number; date: string }[] | null;
+  gustReason: string | null;
+  recordPrecipMm: number | null;
+  recordPrecipDate: string | null;
+  recordGustKmh: number | null;
+  recordGustDate: string | null;
+  gridNote: string;
+  attribution: string;
+  source: string;
+  error?: string;
+}
+
+interface InsuranceResult {
+  seismicity: InsuranceSeismicity;
+  extremes: InsuranceExtremes | null;
+  live: { quakes24h: number; gdacs: number } | null;
+  coverageNote: string;
+  sources: string[];
+}
+
+/**
+ * Insurance and risk screening context for one point, all keyless, two
+ * independent sub-sources whose failures surface verbatim and never abort
+ * each other. Both were measured live on 2026-12-10 before shipping:
+ * 1. historical seismicity (USGS earthquake.usgs.gov FDSN): 10-year M4.5+ /
+ *    M6+ / M7+ counts within 100 km via the count endpoint (aggregated
+ *    server-side, no truncation) plus the strongest event. This is the
+ *    actuarial BASE RATE, stated as such, never a forecast.
+ * 2. record extremes (Open-Meteo Archive API, ERA5 reanalysis): ~20 years of
+ *    daily precipitation and wind gusts reduced to annual maxima with the
+ *    record values and dates. Labeled as model reanalysis at a coarse grid,
+ *    not an insurer catastrophe-model output; CLIMADA stays the listed stack.
+ * The live hazard overlay (24 h quakes + GDACS within the request radius) is
+ * attached after the composition wave from the already-fetched hazards data,
+ * zero extra upstream calls.
+ */
+async function insuranceContext(lat: number, lon: number): Promise<InsuranceResult> {
+  const coverageNote =
+    'Insurance and risk screening from open data: seismicity counts are the historical base rate from USGS (an actuarial input, not a forecast), record weather extremes are ERA5 reanalysis model data at a coarse grid, not an insurer catastrophe-model output, and nothing here is a quote, a coverage decision or an official warning. Catastrophe-model screening (CLIMADA) and Copernicus EMS mappings remain the listed free stack to integrate next.';
+  const sources = ['USGS earthquake.usgs.gov FDSN event API', 'Open-Meteo Archive API, ERA5 reanalysis (CC BY 4.0)'];
+
+  const seismicity = await (async (): Promise<InsuranceSeismicity> => {
+    const radiusKm = 100;
+    const years = 10;
+    const end = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+    const start = new Date(Date.now() - years * 365 * 864e5).toISOString().slice(0, 10);
+    try {
+      const countUrl = (min: string) =>
+        `https://earthquake.usgs.gov/fdsnws/event/1/count?starttime=${start}&endtime=${end}&minmagnitude=${min}&latitude=${lat}&longitude=${lon}&maxradiuskm=${radiusKm}`;
+      const fetchCount = async (min: string): Promise<number> => {
+        const r = await fetchWithTimeout(countUrl(min), 12000);
+        if (!r.ok) throw new Error(`USGS count HTTP ${r.status}`);
+        const n = parseInt((await r.text()).trim(), 10);
+        if (!Number.isFinite(n)) throw new Error('USGS count returned a non-numeric body');
+        return n;
+      };
+      const [c45, c60, c70] = await Promise.all([fetchCount('4.5'), fetchCount('6'), fetchCount('7')]);
+      let strongest: InsuranceSeismicity['strongest'] = null;
+      if (c45 > 0) {
+        const qUrl = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=${start}&endtime=${end}&minmagnitude=4.5&latitude=${lat}&longitude=${lon}&maxradiuskm=${radiusKm}&orderby=magnitude&limit=1`;
+        const qr = await fetchWithTimeout(qUrl, 12000);
+        if (!qr.ok) throw new Error(`USGS query HTTP ${qr.status}`);
+        const j = (await qr.json()) as { features?: { properties?: { mag?: number | null; place?: string | null; time?: number } }[] };
+        const f = j.features?.[0];
+        if (f?.properties?.mag != null) {
+          strongest = {
+            mag: f.properties.mag,
+            place: f.properties.place ?? null,
+            date: f.properties.time ? new Date(f.properties.time).toISOString().slice(0, 10) : null,
+          };
+        }
+      }
+      return { radiusKm, years, counts: { m45: c45, m60: c60, m70: c70 }, strongest, source: 'earthquake.usgs.gov FDSN' };
+    } catch (e) {
+      console.error('[insuranceSeismicity] failed:', (e as Error).message);
+      return { radiusKm: 100, years: 10, counts: { m45: null, m60: null, m70: null }, strongest: null, source: 'earthquake.usgs.gov FDSN', error: (e as Error).message };
+    }
+  })();
+
+  const extremes = await (async (): Promise<InsuranceExtremes | null> => {
+    const years = 20;
+    try {
+      const end = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+      const start = new Date(Date.now() - (years * 365 + 10) * 864e5).toISOString().slice(0, 10);
+      const u = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${start}&end_date=${end}&daily=precipitation_sum,wind_gusts_10m_max&timezone=GMT`;
+      const r = await fetchWithTimeout(u, 20000);
+      if (!r.ok) throw new Error(`Open-Meteo Archive HTTP ${r.status}`);
+      const j = (await r.json()) as { daily?: { time?: string[]; precipitation_sum?: (number | null)[]; wind_gusts_10m_max?: (number | null)[] } };
+      const d = j.daily ?? {};
+      const time = d.time ?? [];
+      if (time.length === 0) throw new Error('Open-Meteo Archive returned no daily rows');
+      const precipYears: Record<string, { mm: number; date: string }> = {};
+      const gustYears: Record<string, { kmh: number; date: string }> = {};
+      for (let i = 0; i < time.length; i++) {
+        const y = time[i].slice(0, 4);
+        const p = d.precipitation_sum?.[i];
+        const g = d.wind_gusts_10m_max?.[i];
+        if (typeof p === 'number' && (!precipYears[y] || p > precipYears[y].mm)) precipYears[y] = { mm: p, date: time[i] };
+        if (typeof g === 'number' && (!gustYears[y] || g > gustYears[y].kmh)) gustYears[y] = { kmh: g, date: time[i] };
+      }
+      const annualMaxPrecipMm = Object.keys(precipYears).sort().map((y) => ({ year: y, mm: precipYears[y].mm, date: precipYears[y].date }));
+      const gustYearKeys = Object.keys(gustYears).sort();
+      const annualMaxGustKmh = gustYearKeys.length > 0 ? gustYearKeys.map((y) => ({ year: y, kmh: gustYears[y].kmh, date: gustYears[y].date })) : null;
+      const gustReason = annualMaxGustKmh ? null : 'ERA5 wind gusts returned no usable daily values for this grid cell: gust history reported as unavailable, never zero.';
+      const recP = annualMaxPrecipMm.length ? annualMaxPrecipMm.reduce((a, b) => (b.mm > a.mm ? b : a)) : null;
+      const recG = annualMaxGustKmh ? annualMaxGustKmh.reduce((a, b) => (b.kmh > a.kmh ? b : a)) : null;
+      return {
+        years,
+        annualMaxPrecipMm,
+        annualMaxGustKmh,
+        gustReason,
+        recordPrecipMm: recP ? recP.mm : null,
+        recordPrecipDate: recP ? recP.date : null,
+        recordGustKmh: recG ? recG.kmh : null,
+        recordGustDate: recG ? recG.date : null,
+        gridNote: `ERA5 reanalysis, ~9-30 km grid cells, ${time[0]} to ${time[time.length - 1]}: a cell average, not a station record. Archive data ends ~5-7 days before today.`,
+        attribution: 'Open-Meteo Archive API, ERA5 (CC BY 4.0)',
+        source: 'archive-api.open-meteo.com',
+      };
+    } catch (e) {
+      console.error('[insuranceExtremes] failed:', (e as Error).message);
+      return null;
+    }
+  })();
+
+  return { seismicity, extremes, live: null, coverageNote, sources };
+}
+
 // ---------- route ----------
 
 export async function GET(req: NextRequest) {
@@ -1216,7 +1358,7 @@ export async function GET(req: NextRequest) {
   const revData = rev[0].status === 'fulfilled' ? rev[0].value : null;
   const placeName = revData?.city ?? revData?.state ?? revData?.country ?? null;
 
-  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime, logistics, indoor] = await Promise.allSettled([
+  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime, logistics, indoor, insurance] = await Promise.allSettled([
     weatherNow(lat, lon),
     rainEnsembleMini(lat, lon),
     floodOutlook(lat, lon),
@@ -1229,6 +1371,7 @@ export async function GET(req: NextRequest) {
     crimeContext(lat, lon, revData?.countryCode ?? null),
     logisticsContext(lat, lon),
     indoorContext(lat, lon),
+    insuranceContext(lat, lon),
   ]);
 
   const errors: Record<string, string> = {};
@@ -1238,6 +1381,18 @@ export async function GET(req: NextRequest) {
   if (flood.status === 'rejected') errors.flood = (flood.reason as Error).message;
   if (climate.status === 'rejected') errors.climate = (climate.reason as Error).message;
   if (elev.status === 'rejected') errors.elevation = (elev.reason as Error).message;
+
+  // Live hazard overlay for the insurance section: computed from the hazards
+  // result that the SAME wave already fetched (USGS 2.5+ day feed + GDACS).
+  // Zero extra upstream calls; when hazards failed the overlay stays null and
+  // the panel shows the section without the live line.
+  const insuranceValue = insurance.status === 'fulfilled' ? insurance.value : null;
+  if (insuranceValue && hazards.status === 'fulfilled' && hazards.value) {
+    insuranceValue.live = {
+      quakes24h: Array.isArray(hazards.value.quakes) ? hazards.value.quakes.length : 0,
+      gdacs: Array.isArray(hazards.value.gdacs) ? hazards.value.gdacs.length : 0,
+    };
+  }
 
   const data = {
     lat, lon, radiusKm,
@@ -1254,6 +1409,7 @@ export async function GET(req: NextRequest) {
     crime: crime.status === 'fulfilled' ? crime.value : { available: false, reason: (crime.reason as Error).message, monthsUsed: [], unpublishedMonths: [], total: 0, perMonth: [], trendPct: null, categories: [], topStreets: [], hotspots: [], hexResolution: 0, hexAreaKm2: 0, coverageNote: '', source: 'data.police.uk', error: (crime.reason as Error).message },
     logistics: logistics.status === 'fulfilled' ? logistics.value : null,
     indoor: indoor.status === 'fulfilled' ? indoor.value : null,
+    insurance: insuranceValue,
     errors,
     fetchedAt: Date.now(),
   };

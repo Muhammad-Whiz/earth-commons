@@ -656,9 +656,9 @@ export const INDUSTRIES: Industry[] = [
  blurb:
  'Hazard-overlay underwriting, portfolio exposure aggregation, catastrophe-model screening.',
  platform: {
- status: 'next',
- via: 'Data Library (planned)',
- note: 'Not served as scoring today: Earth Watch already surfaces live hazard events honestly. CLIMADA is the free open catastrophe model in the listed stack.',
+ status: 'partial',
+ via: 'Place Intel',
+ note: 'PARTIAL: the insurance and risk screening section runs today for any point in Place Intel (all keyless): the 10-year seismicity base rate from USGS FDSN (M4.5+ / M6+ / M7+ counts within 100 km plus the strongest event, aggregated server-side with no truncation), record daily precipitation and wind gusts with dates from the 20-year ERA5 archive via Open-Meteo reduced to annual maxima, and a live hazard overlay (24 h M2.5+ quakes and GDACS events within the request radius) computed from already-fetched data. Everything is labeled as screening from open data: base rates are not forecasts, ERA5 is coarse-grid reanalysis, not an insurer catastrophe model, and nothing here is a quote or coverage decision. Portfolio aggregation, exposure weighting and cat-model screening (CLIMADA, Copernicus EMS) remain the listed free stack to integrate next.',
  },
  tools: [
  { name: 'CLIMADA', url: 'https://github.com/CLIMADA-project/climada' },
