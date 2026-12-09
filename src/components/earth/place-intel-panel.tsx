@@ -4,7 +4,7 @@
 // Every number is real and sourced; upstream failures surface verbatim.
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield, Truck } from 'lucide-react';
+import { X, Printer, Loader2, MapPin, CloudRain, Waves, Globe2, TriangleAlert, Mountain, Newspaper, Activity, History, Satellite, Shield, Truck, DoorOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ShareLinkButton } from '@/components/earth/share-button';
 import { Badge } from '@/components/ui/badge';
@@ -110,6 +110,33 @@ export interface PlaceIntelData {
       days: { date: string; gustsMaxKmh: number | null; precipMm: number | null }[];
       opsNote: string | null;
       attribution: string;
+    } | null;
+    coverageNote: string;
+    sources: string[];
+  } | null;
+  indoor?: {
+    facilities: {
+      radiusKm: number;
+      counts: Record<string, number>;
+      groups: Record<string, { group: string; kind: string; name: string; distanceKm: number; lat: number; lon: number }[]>;
+      total: number;
+      truncated: boolean;
+      source: string;
+      softNote?: string;
+      error?: string;
+    };
+    detail: {
+      radiusM: number;
+      total: number;
+      indoorTagged: number;
+      levelTagged: number;
+      roomTagged: number;
+      multiLevelBuildings: number;
+      maxLevels: number | null;
+      truncated: boolean;
+      source: string;
+      softNote?: string;
+      error?: string;
     } | null;
     coverageNote: string;
     sources: string[];
@@ -298,6 +325,30 @@ function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
     }
     rows.push(`<p class="muted">${esc(d.logistics.coverageNote)}</p>`);
   }
+  if (d.indoor) {
+    const f = d.indoor.facilities;
+    if (f.error) {
+      rows.push(`<h2>Indoor mapping context</h2><p class="muted">Facility census unavailable this request: ${esc(f.error)}</p>`);
+    } else {
+      const cnt = f.counts;
+      const parts = [
+        `${cnt.airports ?? 0} airports`, `${cnt.hospitals ?? 0} hospitals and clinics`, `${cnt.malls ?? 0} malls`,
+        `${cnt.stadiums ?? 0} stadiums`, `${cnt.universities ?? 0} universities`, `${cnt.stations ?? 0} stations`,
+      ];
+      rows.push(`<h2>Indoor mapping facilities within ${f.radiusKm} km</h2><p>${esc(parts.join(' | '))}${f.truncated ? ' (result capped, honest truncation: counts are a floor)' : ''}.</p>`);
+      if (f.softNote) rows.push(`<p class="muted">${esc(f.softNote)}</p>`);
+      const near = Object.values(f.groups).flat().sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6);
+      if (near.length) rows.push(`<ul>${near.map((x) => `<li>${esc(x.name)} (${esc(x.kind)}, ${x.distanceKm} km)</li>`).join('')}</ul>`);
+    }
+    const dt = d.indoor.detail;
+    if (dt && !dt.error) {
+      rows.push(`<p>Indoor detail within ${dt.radiusM} m: ${dt.indoorTagged} indoor-tagged, ${dt.levelTagged} level-tagged, ${dt.roomTagged} room-tagged features, ${dt.multiLevelBuildings} multi-level mapped buildings${dt.maxLevels != null ? ` (deepest mapped stack: ${dt.maxLevels} levels)` : ''}${dt.truncated ? ' (result capped)' : ''}.</p>`);
+      if (dt.softNote) rows.push(`<p class="muted">${esc(dt.softNote)}</p>`);
+    } else if (dt && dt.error) {
+      rows.push(`<p class="muted">Indoor detail probe unavailable this request: ${esc(dt.error)}</p>`);
+    }
+    rows.push(`<p class="muted">${esc(d.indoor.coverageNote)}</p>`);
+  }
   if (probe) {
     if (probe.available && probe.rgb) {
       rows.push(`<h2>Archive pixel probe (${esc(probe.sensor)}, ${esc(probe.date)})</h2>`);
@@ -312,7 +363,7 @@ function exportPdf(d: PlaceIntelData, probe: PixelProbeResult | null) {
   if (d.news?.items?.length) {
     rows.push(`<h2>Recent local news (${esc(d.news.window)} window, GDELT)</h2><ul>${d.news.items.slice(0, 8).map((n) => `<li>${esc(n.title)} (${esc(n.domain ?? '')})</li>`).join('')}</ul>`);
   }
-  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | logistics census via Overpass (ODbL) + Open-Meteo Marine + Open-Meteo ops forecast | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
+  rows.push(`<h2>Sources</h2><p class="muted">Open-Meteo forecast + multi-model ensemble (CC BY 4.0) | GloFAS via Open-Meteo Flood API | CMIP6 via Open-Meteo Climate API | historical record via Open-Meteo Archive API (ERA5) | Copernicus DEM GLO-30 | USGS earthquake feed | GDACS | OpenStreetMap Nominatim + Overpass (ODbL) | GDELT 2.0 | UK street crime via data.police.uk (United Kingdom points) | archive pixel probe: NASA EOSDIS GIBS WMTS (MODIS Terra, VIIRS NOAA-20) | logistics census via Overpass (ODbL) + Open-Meteo Marine + Open-Meteo ops forecast | indoor mapping census via Overpass (ODbL) | satellite archives linked out: Copernicus Browser (ESA) + NASA Worldview.</p>`);
   rows.push('<p class="muted">Screening-grade briefing from open data. Not an official warning product: always confirm with your national meteorological or disaster management authority.</p>');
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Place Brief</title><style>
     body { font-family: Georgia, serif; max-width: 640px; margin: 40px auto; color: #1a2b22; line-height: 1.5; }
@@ -461,6 +512,19 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                     ? Math.max(0, ...data.logistics.opsWeather.days.slice(0, 3).map((x) => x.gustsMaxKmh ?? 0))
                     : null,
                   logisticsMarineWaveM: data.logistics?.marine?.available ? data.logistics.marine.current.waveHeightM : null,
+                  indoorFacilitiesTotal: data.indoor && !data.indoor.facilities.error && !data.indoor.facilities.softNote ? data.indoor.facilities.total : null,
+                  indoorFacilitiesCounts: data.indoor && !data.indoor.facilities.error && !data.indoor.facilities.softNote
+                    ? [
+                        `airports ${data.indoor.facilities.counts.airports ?? 0}`,
+                        `hospitals ${data.indoor.facilities.counts.hospitals ?? 0}`,
+                        `malls ${data.indoor.facilities.counts.malls ?? 0}`,
+                        `stadiums ${data.indoor.facilities.counts.stadiums ?? 0}`,
+                        `universities ${data.indoor.facilities.counts.universities ?? 0}`,
+                        `stations ${data.indoor.facilities.counts.stations ?? 0}`,
+                      ].join(' | ').slice(0, 80)
+                    : '',
+                  indoorDetailTagged: data.indoor?.detail && !data.indoor.detail.error && !data.indoor.detail.softNote ? data.indoor.detail.indoorTagged : null,
+                  indoorDetailMaxLevels: data.indoor?.detail && !data.indoor.detail.error && !data.indoor.detail.softNote ? data.indoor.detail.maxLevels : null,
                   newsCount: data.news?.items?.length ?? 0,
                   sourceErrors: Object.entries(data.errors ?? {})
                     .slice(0, 10)
@@ -767,6 +831,59 @@ export function PlaceIntelPanel({ point, onClose }: { point: { lng: number; lat:
                   <p className="text-[10px] text-muted-foreground mt-2">{d.logistics.marine.reason}</p>
                 ) : null}
                 <p className="text-[10px] text-muted-foreground mt-1">{d.logistics.coverageNote}</p>
+              </Section>
+            )}
+
+            {d.indoor && (
+              <Section icon={<DoorOpen className="h-3.5 w-3.5" />} title={`Indoor mapping, facilities within ${d.indoor.facilities.radiusKm} km`}>
+                {d.indoor.facilities.error ? (
+                  <p className="text-xs text-amber-600">Facility census failed this request: {d.indoor.facilities.error}</p>
+                ) : d.indoor.facilities.total === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    No mapped airports, hospitals, malls, stadiums, universities or stations in this radius: zero mapped features here, not zero reality (OSM coverage varies).
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap gap-1">
+                      {([
+                        ['airports', 'airports'], ['hospitals', 'hospitals and clinics'], ['malls', 'malls'],
+                        ['stadiums', 'stadiums'], ['universities', 'universities'], ['stations', 'stations'],
+                      ] as [string, string][]).filter(([k]) => (d.indoor?.facilities.counts[k] ?? 0) > 0).map(([k, label]) => (
+                        <Badge key={k} variant="secondary" className="text-[10px] gap-1">
+                          {d.indoor?.facilities.counts[k]} {label}
+                        </Badge>
+                      ))}
+                    </div>
+                    {d.indoor.facilities.truncated && (
+                      <p className="text-[10px] text-amber-600">Result capped at 300 elements: counts are a floor, not an exact total.</p>
+                    )}
+                    {d.indoor.facilities.softNote && (
+                      <p className="text-[10px] text-amber-600">{d.indoor.facilities.softNote}</p>
+                    )}
+                    {Object.values(d.indoor.facilities.groups).flat().sort((a, b) => a.distanceKm - b.distanceKm).slice(0, 6).map((x, i) => (
+                      <p key={x.group + x.name + i} className="text-xs">
+                        {x.name} <span className="text-[10px] text-muted-foreground">({x.kind}, {x.distanceKm} km)</span>
+                      </p>
+                    ))}
+                  </div>
+                )}
+                {d.indoor.detail && !d.indoor.detail.error ? (
+                  <div className="mt-2">
+                    <p className="text-xs tnum">
+                      Indoor detail within {d.indoor.detail.radiusM} m: {d.indoor.detail.indoorTagged} indoor-tagged, {d.indoor.detail.levelTagged} level-tagged, {d.indoor.detail.roomTagged} room-tagged features, {d.indoor.detail.multiLevelBuildings} multi-level mapped buildings
+                      {d.indoor.detail.maxLevels != null ? `, deepest mapped stack ${d.indoor.detail.maxLevels} levels` : ''}
+                    </p>
+                    {d.indoor.detail.truncated && (
+                      <p className="text-[10px] text-amber-600 mt-1">Result capped at 200 elements: counts are a floor.</p>
+                    )}
+                    {d.indoor.detail.softNote && (
+                      <p className="text-[10px] text-amber-600 mt-1">{d.indoor.detail.softNote}</p>
+                    )}
+                  </div>
+                ) : d.indoor.detail?.error ? (
+                  <p className="text-[10px] text-amber-600 mt-2">Indoor detail probe failed this request: {d.indoor.detail.error}</p>
+                ) : null}
+                <p className="text-[10px] text-muted-foreground mt-1">{d.indoor.coverageNote}</p>
               </Section>
             )}
 

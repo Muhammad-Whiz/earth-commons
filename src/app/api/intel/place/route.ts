@@ -308,7 +308,14 @@ async function nearbyHazards(lat: number, lon: number, radiusKm: number) {
 // legitimate 200 with zero elements, so regional mirrors must never win a
 // race for a point outside their region (this exact bug shipped once: the
 // census claimed central London was empty because osm.ch won the race).
-const OVERPASS_GLOBAL = ['https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+// 2026-12-10: maps.mail.ru added to the race. The three long-standing mirrors
+// were simultaneously down since 2026-12-08 (HTTP 200 XML error doc with the
+// open64 socket runtime error); the mail.ru mirror was probed live worldwide
+// (Rotterdam facilities 148 elements, Berlin Hbf detail probe, Karachi 76
+// hospitals / 22 malls / 2 stadiums with real names) and answers real JSON.
+// It does 504 at its nginx proxy on heavy scans (building:levels 1 km+), so
+// queries stay light; the race, L1/L2 caches and per-IP limits absorb bursts.
+const OVERPASS_GLOBAL = ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 const OVERPASS_REGIONS: { ep: string; latN: number; latS: number; lonW: number; lonE: number }[] = [
  { ep: 'https://overpass.osm.ch/api/interpreter', latS: 45.7, latN: 48.0, lonW: 5.8, lonE: 10.6 },
  { ep: 'https://overpass.osm.jp/api/interpreter', latS: 23.0, latN: 46.5, lonW: 121.0, lonE: 147.0 },
@@ -325,7 +332,11 @@ function regionEndpointFor(lat: number, lon: number): string | null {
 async function raceOverpass(q: string, endpoints: string[]): Promise<{ ep: string; elements: unknown[]; remark?: string; loserErrors: string[] }> {
  const attempts = endpoints.map(async (ep, i) => {
   if (i > 0) await new Promise((res) => setTimeout(res, i * 400));
-  const r = await fetchWithTimeout(ep, 15000, {
+  // 22 s: the healthy mail.ru mirror measured ~14 s for the 10 km facility
+  // census on 2026-12-10; the old 15 s cap aborted it mid-flight and the race
+  // reported failure while the answer was seconds away. Queries declare
+  // [timeout:25] upstream, so 22 s stays under the server's own budget.
+  const r = await fetchWithTimeout(ep, 22000, {
    method: 'POST',
    // Overpass mirrors rate-limit requests without a meaningful User-Agent
    // (their 429 body says so verbatim) and ask to be contactable. Server
@@ -975,6 +986,197 @@ async function logisticsContext(lat: number, lon: number): Promise<LogisticsResu
   return { infra, marine, opsWeather, coverageNote, sources };
 }
 
+// ---------- indoor mapping context (Overpass census + indoor detail probe, keyless) ----------
+
+interface IndoorRow {
+  group: string;
+  kind: string;
+  name: string;
+  distanceKm: number;
+  lat: number;
+  lon: number;
+}
+
+interface IndoorFacilities {
+  radiusKm: number;
+  counts: Record<string, number>;
+  groups: Record<string, IndoorRow[]>;
+  total: number;
+  truncated: boolean;
+  source: string;
+  softNote?: string;
+  error?: string;
+}
+
+interface IndoorDetail {
+  radiusM: number;
+  total: number;
+  indoorTagged: number;
+  levelTagged: number;
+  roomTagged: number;
+  multiLevelBuildings: number;
+  maxLevels: number | null;
+  truncated: boolean;
+  source: string;
+  softNote?: string;
+  error?: string;
+}
+
+interface IndoorResult {
+  facilities: IndoorFacilities;
+  detail: IndoorDetail | null;
+  coverageNote: string;
+  sources: string[];
+}
+
+/**
+ * Indoor mapping context for one point, all keyless, two independent
+ * Overpass sub-sources whose failures surface verbatim and never abort each
+ * other. The heavy third source (a citywide building:levels scan) was
+ * measured live on 2026-12-10 and 504s even at 1 km on the healthy mirror,
+ * so it is NOT shipped rather than shipped broken:
+ * 1. facility census (Overpass, 10 km): mapped airports, hospitals and
+ *    clinics, malls, stadiums, universities and rail / PT stations, the
+ *    facility classes indoor mapping workflows actually start from.
+ * 2. indoor detail probe (Overpass, 500 m): features carrying the real OSM
+ *    indoor schema tags (indoor=*, level=*, room=*) plus building:levels,
+ *    the honest measure of how much indoor mapping already exists here.
+ * No proprietary floor plans or indoor positioning feeds are claimed.
+ */
+async function indoorContext(lat: number, lon: number): Promise<IndoorResult> {
+  const coverageNote =
+    'Indoor mapping context from open data: all counts come from OpenStreetMap via Overpass (ODbL) and only include what is actually mapped, so zero means zero mapped features here, not zero reality; OSM indoor coverage (indoor=*, level=*, room=*) is sparse worldwide. The full floor-aware stack (Simple Indoor Tags, Mapillary imagery, Overture Maps buildings) remains the listed next stack; no proprietary floor plans or indoor positioning feeds are claimed.';
+  const sources = ['OpenStreetMap via Overpass API (ODbL)'];
+
+  const facilities = await (async (): Promise<IndoorFacilities> => {
+    const radiusKm = 10;
+    const d = radiusKm / 111;
+    const bbox = `${(lat - d).toFixed(4)},${(lon - d).toFixed(4)},${(lat + d).toFixed(4)},${(lon + d).toFixed(4)}`;
+    const q =
+      `[out:json][timeout:25];(` +
+      `node["aeroway"="aerodrome"](${bbox});way["aeroway"="aerodrome"](${bbox});` +
+      `node["amenity"="hospital"](${bbox});way["amenity"="hospital"](${bbox});` +
+      `node["amenity"="clinic"](${bbox});way["amenity"="clinic"](${bbox});` +
+      `node["shop"="mall"](${bbox});way["shop"="mall"](${bbox});` +
+      `node["leisure"="stadium"](${bbox});way["leisure"="stadium"](${bbox});` +
+      `node["amenity"="university"](${bbox});way["amenity"="university"](${bbox});` +
+      `node["railway"="station"](${bbox});way["railway"="station"](${bbox});` +
+      `node["public_transport"="station"](${bbox});way["public_transport"="station"](${bbox});` +
+      `);out center 300;`;
+    try {
+      const { ep, elements, remark, loserErrors } = await raceOverpassForPoint(q, lat, lon);
+      // Same guard as the other censuses: Overpass answers HTTP 200 with an
+      // empty element list plus a remark on runtime errors, a FAILURE not an
+      // honest zero, surfaced verbatim.
+      if (remark && elements.length === 0) {
+        throw new Error(String(remark).replace('runtime error: ', ''));
+      }
+      // Same corroboration guard as the general census: a clean empty answer
+      // while other mirrors failed this run is a strained-mirror artifact, not
+      // provable reality (observed live 2026-12-10 on prod: empty facilities
+      // answer + real detail answer from the same overloaded mirror). The
+      // panel shows the nuance; the share snapshot stores null, not a bare 0.
+      const softNote = elements.length === 0 && loserErrors.length > 0
+        ? `The winning mirror answered empty but ${loserErrors.length} other mirror(s) failed this run, so the empty result is not fully corroborated: ${loserErrors.join(' | ')}`
+        : undefined;
+      const counts: Record<string, number> = { airports: 0, hospitals: 0, malls: 0, stadiums: 0, universities: 0, stations: 0 };
+      const groups: Record<string, IndoorRow[]> = { airports: [], hospitals: [], malls: [], stadiums: [], universities: [], stations: [] };
+      let total = 0;
+      let truncated = false;
+      if (elements.length >= 300) truncated = true;
+      for (const raw of elements) {
+        const el = raw as { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> };
+        const tags = el.tags ?? {};
+        let group: string | null = null;
+        let kind = '';
+        if (tags.aeroway === 'aerodrome') { group = 'airports'; kind = tags.aeroway; }
+        else if (tags.amenity === 'hospital' || tags.amenity === 'clinic') { group = 'hospitals'; kind = tags.amenity; }
+        else if (tags.shop === 'mall') { group = 'malls'; kind = tags.shop; }
+        else if (tags.leisure === 'stadium') { group = 'stadiums'; kind = tags.leisure; }
+        else if (tags.amenity === 'university') { group = 'universities'; kind = tags.amenity; }
+        else if (tags.railway === 'station' || tags.public_transport === 'station') { group = 'stations'; kind = tags.railway === 'station' ? 'railway station' : 'pt station'; }
+        if (!group) continue;
+        const la = el.lat ?? el.center?.lat;
+        const lo = el.lon ?? el.center?.lon;
+        if (typeof la !== 'number' || typeof lo !== 'number') continue;
+        total += 1;
+        counts[group] += 1;
+        const name = tags['name:en'] ?? tags.name ?? '';
+        if (name && groups[group].length < 8) {
+          groups[group].push({
+            group,
+            kind,
+            name,
+            distanceKm: Math.round(haversineKm(lat, lon, la, lo) * 100) / 100,
+            lat: la,
+            lon: lo,
+          });
+        }
+      }
+      return { radiusKm, counts, groups, total, truncated, source: ep, softNote };
+    } catch (e) {
+      console.error('[indoorFacilities] failed:', (e as Error).message);
+      return { radiusKm: 10, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: (e as Error).message };
+    }
+  })();
+
+  const detail = await (async (): Promise<IndoorDetail> => {
+    const radiusM = 500;
+    const d = radiusM / 111000;
+    const bbox = `${(lat - d).toFixed(5)},${(lon - d).toFixed(5)},${(lat + d).toFixed(5)},${(lon + d).toFixed(5)}`;
+    const q =
+      `[out:json][timeout:25];(` +
+      `node["indoor"](${bbox});way["indoor"](${bbox});relation["indoor"](${bbox});` +
+      `node["level"](${bbox});way["level"](${bbox});` +
+      `node["room"](${bbox});way["room"](${bbox});` +
+      `way["building:levels"](${bbox});` +
+      `);out center 200;`;
+    try {
+      const { ep, elements, remark, loserErrors } = await raceOverpassForPoint(q, lat, lon);
+      if (remark && elements.length === 0) {
+        throw new Error(String(remark).replace('runtime error: ', ''));
+      }
+      const softNote = elements.length === 0 && loserErrors.length > 0
+        ? `The winning mirror answered empty but ${loserErrors.length} other mirror(s) failed this run, so the empty result is not fully corroborated: ${loserErrors.join(' | ')}`
+        : undefined;
+      let indoorTagged = 0;
+      let levelTagged = 0;
+      let roomTagged = 0;
+      let multiLevelBuildings = 0;
+      let maxLevels = 0;
+      for (const raw of elements) {
+        const el = raw as { tags?: Record<string, string> };
+        const tags = el.tags ?? {};
+        if ('indoor' in tags) indoorTagged += 1;
+        if ('level' in tags) levelTagged += 1;
+        if ('room' in tags) roomTagged += 1;
+        if ('building:levels' in tags) {
+          multiLevelBuildings += 1;
+          const n = parseInt(tags['building:levels'], 10);
+          if (Number.isFinite(n) && n > maxLevels) maxLevels = n;
+        }
+      }
+      return {
+        radiusM,
+        total: elements.length,
+        indoorTagged,
+        levelTagged,
+        roomTagged,
+        multiLevelBuildings,
+        maxLevels: maxLevels > 0 ? maxLevels : null,
+        truncated: elements.length >= 200,
+        source: ep,
+        softNote,
+      };
+    } catch (e) {
+      console.error('[indoorDetail] failed:', (e as Error).message);
+      return { radiusM: 500, total: 0, indoorTagged: 0, levelTagged: 0, roomTagged: 0, multiLevelBuildings: 0, maxLevels: null, truncated: false, source: 'overpass', error: (e as Error).message };
+    }
+  })();
+
+  return { facilities, detail, coverageNote, sources };
+}
+
 // ---------- route ----------
 
 export async function GET(req: NextRequest) {
@@ -1014,7 +1216,7 @@ export async function GET(req: NextRequest) {
   const revData = rev[0].status === 'fulfilled' ? rev[0].value : null;
   const placeName = revData?.city ?? revData?.state ?? revData?.country ?? null;
 
-  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime, logistics] = await Promise.allSettled([
+  const [weather, ensemble, flood, climate, elev, hazards, volcano, news, osmFeatures, crime, logistics, indoor] = await Promise.allSettled([
     weatherNow(lat, lon),
     rainEnsembleMini(lat, lon),
     floodOutlook(lat, lon),
@@ -1026,6 +1228,7 @@ export async function GET(req: NextRequest) {
     osmFeaturesContext(lat, lon),
     crimeContext(lat, lon, revData?.countryCode ?? null),
     logisticsContext(lat, lon),
+    indoorContext(lat, lon),
   ]);
 
   const errors: Record<string, string> = {};
@@ -1050,6 +1253,7 @@ export async function GET(req: NextRequest) {
     osmFeatures: osmFeatures.status === 'fulfilled' ? osmFeatures.value : { radiusKm: 2, counts: {}, groups: {}, total: 0, truncated: false, source: 'overpass', error: osmFeatures.status === 'rejected' ? (osmFeatures.reason as Error).message : null },
     crime: crime.status === 'fulfilled' ? crime.value : { available: false, reason: (crime.reason as Error).message, monthsUsed: [], unpublishedMonths: [], total: 0, perMonth: [], trendPct: null, categories: [], topStreets: [], hotspots: [], hexResolution: 0, hexAreaKm2: 0, coverageNote: '', source: 'data.police.uk', error: (crime.reason as Error).message },
     logistics: logistics.status === 'fulfilled' ? logistics.value : null,
+    indoor: indoor.status === 'fulfilled' ? indoor.value : null,
     errors,
     fetchedAt: Date.now(),
   };

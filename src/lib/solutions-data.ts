@@ -765,9 +765,9 @@ export const INDUSTRIES: Industry[] = [
  blurb:
  'Floor-plan and indoor routing, positioning context, facility and asset mapping.',
  platform: {
- status: 'next',
- via: 'Earth Atlas (planned)',
- note: 'Not served today. The OSM indoor schema and Mapillary imagery are free and open, the listed stack for floor-aware maps later.',
+ status: 'partial',
+ via: 'Place Intel',
+ note: 'PARTIAL: the indoor mapping context section runs today for any point in Place Intel (all keyless): a 10 km Overpass census of mapped airports, hospitals and clinics, malls, stadiums, universities and rail / PT stations (the facility classes indoor workflows start from) with honest truncation, plus a 500 m indoor detail probe counting real OSM indoor schema features (indoor=*, level=*, room=*) and mapped building levels with the deepest observed stack. Zero mapped features is reported as zero mapped, not zero reality; OSM indoor coverage is sparse worldwide and stated as such; no proprietary floor plans or indoor positioning feeds are claimed. Full floor-aware maps, indoor routing and positioning (Simple Indoor Tags, Mapillary imagery, Overture Maps buildings) remain the listed free stack to integrate next.',
  },
  tools: [
  { name: 'OSM Indoor Mapping', url: 'https://wiki.openstreetmap.org/wiki/Indoor_Mapping' },

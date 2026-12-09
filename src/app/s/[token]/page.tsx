@@ -75,6 +75,12 @@ function str(v: unknown, fallback = ''): string {
 }
 
 function num(v: unknown): number | null {
+  // null and undefined must stay null: Number(null) === 0 in JavaScript, so
+  // without this guard every nullable snapshot field (census totals, marine
+  // wave, archive pixel NDVI, elevation) rendered a fake "0" on the public
+  // page where the truth was "source unavailable" (caught 2026-12-10 on the
+  // indoor share row: "0 mapped" for a stored null).
+  if (v === null || v === undefined || v === '') return null
   const n = typeof v === 'number' ? v : Number(v)
   return Number.isFinite(n) ? n : null
 }
@@ -215,6 +221,8 @@ function BriefCard({ s }: { s: Summary }) {
     ['Logistics facilities nearby', num(s.logisticsTotal) != null ? `${num(s.logisticsTotal)} mapped (OSM 15 km)${str(s.logisticsCounts, '') ? `: ${str(s.logisticsCounts, '')}` : ''}` : 'n/a (census unavailable)'],
     ['Ops gusts max (3 days)', num(s.logisticsGustsMaxKmh) != null ? `${num(s.logisticsGustsMaxKmh)} km/h` : 'n/a'],
     ['Sea state (marine grid)', num(s.logisticsMarineWaveM) != null ? `wave ${num(s.logisticsMarineWaveM)} m` : 'n/a (inland or unavailable)'],
+    ['Indoor mapping facilities nearby', num(s.indoorFacilitiesTotal) != null ? `${num(s.indoorFacilitiesTotal)} mapped (OSM 10 km)${str(s.indoorFacilitiesCounts, '') ? `: ${str(s.indoorFacilitiesCounts, '')}` : ''}` : 'n/a (census unavailable)'],
+    ['Indoor detail mapped at point', num(s.indoorDetailTagged) != null ? `${num(s.indoorDetailTagged)} indoor-tagged features within 500 m${num(s.indoorDetailMaxLevels) != null ? `, deepest mapped stack ${num(s.indoorDetailMaxLevels)} levels` : ''}` : 'n/a (probe unavailable)'],
     ['Local stories', num(s.newsCount) != null ? String(num(s.newsCount)) : 'n/a'],
   ]
   const errs = Array.isArray(s.sourceErrors) ? (s.sourceErrors as string[]) : []
