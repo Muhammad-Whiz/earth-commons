@@ -34,6 +34,9 @@
  *    "old" (X-EC-LKG-CLASS) so the UI labels it louder; past the hard TTL it
  *    is NOT served at all (deleted, honest failure), because for a
  *    time-sensitive feed a clear failure beats very old data.
+ *    v5: the same discipline applies to STORED PAGE COPIES: a navigation
+ *    copy past its own policy hard TTL is refused and deleted, so a
+ *    fast-moving app page cannot masquerade as usable forever.
  */
 importScripts('/sw-policy.js')
 
@@ -199,11 +202,22 @@ async function evictNavLkg(cache) {
 }
 
 // serve the stored page copy for THIS url on a navigation failure; the
-// injected marker inside the body is what the page will read and admit
+// injected marker inside the body is what the page will read and admit.
+// v5: stored page copies age out under the navigation policy the same way
+// API copies do - past the hard TTL the copy is refused (deleted) and the
+// caller falls through to the generic cached shell or the honest fallback,
+// never to a page copy pretending to be usable.
 async function serveNavLkg(request) {
  const cache = await caches.open(NAV_CACHE)
  const stored = await cache.match(request)
  if (!stored) return null
+ const at = Number(stored.headers.get('X-EC-NAV-LKG-AT') || 0)
+ const ageSec = at ? Math.max(1, Math.round((Date.now() - at) / 1000)) : 0
+ const policy = navPolicyFor(new URL(request.url).pathname)
+ if (navRefused(ageSec, policy)) {
+  await cache.delete(request)
+  return null
+ }
  return new Response(await stored.arrayBuffer(), { status: stored.status, headers: new Headers(stored.headers) })
 }
 

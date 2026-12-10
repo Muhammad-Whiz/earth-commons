@@ -12,6 +12,31 @@ import { AlertsBell } from '@/components/earth/alerts-bell'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IdleMount } from '@/components/earth/idle-mount'
 
+// Boot performance (Phase 18): the default Atlas view is a dynamic chunk that
+// itself dynamically imports maplibre-gl, so the first map paint sits behind
+// a sequential chunk waterfall. Kicking both module loads in the first idle
+// slot lets the transfers overlap the hydration tail instead of chaining
+// after it; the real imports later resolve from the module cache. Errors are
+// swallowed: warming is best-effort, never load-bearing.
+function warmBootChunks() {
+ try {
+  if (typeof requestIdleCallback === 'function') {
+   requestIdleCallback(() => {
+    import('@/components/earth/atlas-view').catch(() => null)
+    import('maplibre-gl').catch(() => null)
+   }, { timeout: 1500 })
+  } else {
+   const t = window.setTimeout(() => {
+    import('@/components/earth/atlas-view').catch(() => null)
+    import('maplibre-gl').catch(() => null)
+   }, 700)
+   void t
+  }
+ } catch {
+  // warming must never break boot
+ }
+}
+
 /**
  * Department views are code-split: each department's component (and its heavy
  * deps, e.g. recharts in Futures) loads on first activation instead of all 21
@@ -139,6 +164,9 @@ export default function EarthCommonsApp() {
  left: el.scrollLeft > 4,
  right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
  })
+ }, [])
+ useEffect(() => {
+  warmBootChunks()
  }, [])
  useEffect(() => {
  measureNavScroll()
