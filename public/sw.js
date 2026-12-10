@@ -1,5 +1,5 @@
-/* EARTH COMMONS service worker (v2, PWA v2).
- * Three honest jobs:
+/* EARTH COMMONS service worker (v3, PWA v3).
+ * Four honest jobs:
  * 1. Push (VAPID, Phase 5): receive web push messages and show a system
  *    notification; clicking one focuses the app (or opens the payload url).
  * 2. Offline shell (PWA v1): make the app openable with no network. Static
@@ -17,15 +17,27 @@
  *    from a reachable server is passed through untouched (an outage must stay
  *    visible, not be masked by old data), auth/analytics/push endpoints are
  *    excluded, and every stale serve is loudly labeled.
- *
- * What stays network-only: every third-party tile or terrain request
- * (different origin), Turbopack HMR traffic in dev, byte-range media, and all
- * non-GET methods.
+ * 4. Background revalidation (PWA v3): a stale serve is never the end of the
+ *    line. Three paths keep stored copies fresh once the network returns:
+ *    (a) right after serving a stale copy the worker quietly retries that one
+ *    request in the background with a longer timeout; (b) any page can ask
+ *    the worker to revalidate specific stored endpoints with a message and
+ *    gets one honest reply per endpoint (ok or fail); (c) a Background Sync
+ *    registration (where the browser supports it) triggers a full sweep when
+ *    connectivity is restored. A failed revalidation leaves the stored copy
+ *    untouched, still old, still labeled; nothing is ever masked.
  */
 const SHELL_CACHE = 'ec-shell-v1'
 const API_CACHE = 'ec-api-lkg-v1'
 const API_LKG_MAX_ENTRIES = 60
 const API_LKG_TIMEOUT_MS = 5000
+// background revalidation gets a longer leash than the live path: a paused
+// or flaky connection often needs more than 5 s to come back
+const REVALIDATE_TIMEOUT_MS = 30000
+// a sweep revalidates stored entries with this concurrency cap so one page
+// request never opens dozens of sockets at once
+const REVALIDATE_CONCURRENCY = 3
+const SYNC_TAG = 'ec-lkg-revalidate'
 // endpoints that must never be cached or served stale (auth sessions,
 // analytics beacons, push subscription plumbing)
 const API_EXCLUDE = ['/api/auth/', '/api/analytics/', '/api/push/']
@@ -122,6 +134,90 @@ async function evictApiLkg(cache) {
  }
 }
 
+// ---- PWA v3 background revalidation ---------------------------------------
+
+// refresh one stored entry from the network; true only when a fresh ok answer
+// replaced the stored copy, false leaves the old copy untouched
+async function revalidateOne(cache, key) {
+ try {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), REVALIDATE_TIMEOUT_MS)
+  let res = null
+  try {
+   res = await fetch(key.url, { signal: ctrl.signal, cache: 'no-store' })
+  } finally {
+   clearTimeout(timer)
+  }
+  if (res && res.ok) {
+   await putApiLkg(cache, key, res)
+   return true
+  }
+  // a reachable server answering with an error must NOT overwrite the stored
+  // good copy: the emergency layer keeps its last known good data
+  return false
+ } catch (err) {
+  return false
+ }
+}
+
+// revalidate the stored entries whose pathname is in paths (empty = all);
+// returns one honest result per entry, concurrency-capped
+async function sweepApiLkg(paths) {
+ const cache = await caches.open(API_CACHE)
+ const keys = await cache.keys()
+ const targets = keys.filter((k) => {
+  if (paths.length === 0) return true
+  const p = new URL(k.url).pathname
+  return paths.includes(p)
+ })
+ const results = []
+ let index = 0
+ async function worker() {
+  while (index < targets.length) {
+   const key = targets[index++]   // eslint-disable-line no-await-in-loop
+   const ok = await revalidateOne(cache, key)   // eslint-disable-line no-await-in-loop
+   results.push({ path: new URL(key.url).pathname, ok })
+  }
+ }
+ const pool = []
+ for (let i = 0; i < Math.min(REVALIDATE_CONCURRENCY, targets.length); i++) pool.push(worker())
+ await Promise.all(pool)
+ return results
+}
+
+async function broadcast(results) {
+ const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+ for (const client of clients) {
+  for (const r of results) client.postMessage({ type: 'ec-lkg-revalidated', path: r.path, ok: r.ok })
+ }
+}
+
+// a page can ask the worker to revalidate specific stored endpoints (or all
+// of them); every endpoint gets one honest ok or fail reply so pages can
+// clear their stale labels only when the data truly refreshed
+self.addEventListener('message', (event) => {
+ const data = event.data
+ if (!data || data.type !== 'ec-lkg-revalidate') return
+ const paths = Array.isArray(data.paths) ? data.paths.filter((p) => typeof p === 'string') : []
+ event.waitUntil(
+  sweepApiLkg(paths)
+   .then((results) => broadcast(results))
+   .catch(() => null),
+ )
+})
+
+// Background Sync (Chromium): when connectivity is restored after a failure,
+// the browser wakes the worker for this tag and the full stored set is swept.
+// Not every browser supports it; the page-level sweeper covers the rest.
+self.addEventListener('sync', (event) => {
+ if (event.tag !== SYNC_TAG) return
+ event.waitUntil(
+  sweepApiLkg([])
+   .then((results) => broadcast(results))
+   .catch(() => null),
+ )
+})
+
 // serve the stored LKG copy with loud staleness headers; returns null when
 // nothing was stored (the caller then lets the original network error surface)
 async function serveApiLkg(request) {
@@ -198,7 +294,19 @@ self.addEventListener('fetch', (event) => {
       res = await fetch(req, { signal: ctrl.signal })
      } catch (err) {
       const stale = await serveApiLkg(req)
-      if (stale) return stale
+      if (stale) {
+       // PWA v3: the stale answer must not be the end of the line. Quietly
+       // retry this one request in the background with the longer timeout so
+       // a short hiccup self-heals even if the page never asks again.
+       event.waitUntil(
+        (async () => {
+         const cache = await caches.open(API_CACHE)
+         const keys = await cache.keys(req)
+         if (keys[0]) await revalidateOne(cache, keys[0])
+        })(),
+       )
+       return stale
+      }
       throw err // nothing stored: the caller sees the real network failure
      } finally {
       clearTimeout(timer)

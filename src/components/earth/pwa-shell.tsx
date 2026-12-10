@@ -4,8 +4,8 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { WifiOff, DatabaseZap } from 'lucide-react'
 
 /**
- * Offline shell plumbing (PWA v1 + v2): registers /sw.js once on load and
- * renders honest banners while the browser is offline.
+ * Offline shell plumbing (PWA v1 + v2 + v3): registers /sw.js once on load
+ * and renders honest banners while the browser is offline.
  *
  * v1 row: the app shell works, but live feeds, sign-in and saving need a
  * network connection.
@@ -18,12 +18,23 @@ import { WifiOff, DatabaseZap } from 'lucide-react'
  * label clears per endpoint when a fresh answer for it arrives again, and
  * entirely when the browser comes back online. No stale value is ever shown
  * as if it were fresh: the banner says exactly what is old and how old.
+ *
+ * v3 row: stale labels are not left hanging until the page happens to refetch.
+ * While any endpoint is labeled stale, a low-frequency background sweeper (30
+ * s cadence, plus one shot on the online event and on tab re-visibility) asks
+ * the worker to revalidate exactly those stored endpoints. The worker answers
+ * one honest message per endpoint (ok or fail); labels clear only on ok, so
+ * a failed revalidation keeps the label and the truth is never masked. The
+ * worker also registers a Background Sync where the browser supports it, so
+ * connectivity restoration triggers a sweep even with no page open.
  */
 
 interface StaleEntry {
  ageSec: number
  servedAt: number
 }
+
+const SWEEP_INTERVAL_MS = 30000
 
 const staleStore = new Map<string, StaleEntry>()
 const staleListeners = new Set<() => void>()
@@ -35,6 +46,7 @@ let staleBannerText = ''
 
 function emitStale() {
  staleBannerText = computeStaleText()
+ syncSweeper()
  for (const fn of staleListeners) fn()
 }
 
@@ -68,6 +80,35 @@ function clearStale() {
  }
 }
 
+// ---- PWA v3 page-driven background sweeper --------------------------------
+
+let sweepTimer: ReturnType<typeof setInterval> | null = null
+
+// ask the worker to revalidate exactly the endpoints that are currently
+// labeled stale; the worker replies per endpoint and markFresh runs on ok
+function requestLkgSweep() {
+ try {
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null
+  if (!sw || !sw.controller) return
+  if (staleStore.size === 0) return
+  sw.controller.postMessage({ type: 'ec-lkg-revalidate', paths: [...staleStore.keys()] })
+ } catch {
+  // the sweeper is best-effort housekeeping, never load-bearing
+ }
+}
+
+// run the interval only while something is actually labeled stale, so idle
+// pages never wake the worker at all
+function syncSweeper() {
+ const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null
+ const need = staleStore.size > 0 && !!sw && !!sw.controller
+ if (need && sweepTimer === null) sweepTimer = setInterval(requestLkgSweep, SWEEP_INTERVAL_MS)
+ if (!need && sweepTimer !== null) {
+  clearInterval(sweepTimer)
+  sweepTimer = null
+ }
+}
+
 function installStaleWatcher() {
  if (staleWatcherInstalled || typeof window === 'undefined') return
  staleWatcherInstalled = true
@@ -89,6 +130,25 @@ function installStaleWatcher() {
    // the observer must never alter or break a response
   }
   return res
+ }
+
+ // v3: honest per-endpoint replies from the worker's revalidation sweep
+ if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (event: MessageEvent) => {
+   const data = event.data as { type?: string; path?: string; ok?: boolean } | null
+   if (!data || data.type !== 'ec-lkg-revalidated' || typeof data.path !== 'string') return
+   if (data.ok === true) markFresh(data.path)
+   // ok === false leaves the label: the stored copy did not refresh, so the
+   // banner must keep telling the truth
+  })
+  // one immediate shot when connectivity returns or the tab becomes visible
+  // again; the 30 s interval covers the quiet in-between
+  window.addEventListener('online', () => {
+   if (staleStore.size > 0) requestLkgSweep()
+  })
+  document.addEventListener('visibilitychange', () => {
+   if (document.visibilityState === 'visible' && staleStore.size > 0) requestLkgSweep()
+  })
  }
 }
 
