@@ -1,12 +1,10 @@
-/* EARTH COMMONS service worker (v3, PWA v3).
- * Four honest jobs:
+/* EARTH COMMONS service worker (v4, PWA v4).
+ * Five honest jobs:
  * 1. Push (VAPID, Phase 5): receive web push messages and show a system
  *    notification; clicking one focuses the app (or opens the payload url).
  * 2. Offline shell (PWA v1): make the app openable with no network. Static
- *    build assets are cache-first (hashed filenames, safe to pin). Page
- *    navigations are network-first so a fresh deploy always wins while
- *    online, with the last successfully loaded page served when the network
- *    is gone. A small honest fallback page is served when nothing was cached.
+ *    build assets are cache-first (hashed filenames, safe to pin). A small
+ *    honest fallback page is served when nothing was cached.
  * 3. API last-known-good (PWA v2): GETs to same-origin read APIs are tried
  *    against the network first; a successful answer is ALSO stored as that
  *    endpoint's last known good (LKG) copy. When the network is down and the
@@ -26,11 +24,30 @@
  *    registration (where the browser supports it) triggers a full sweep when
  *    connectivity is restored. A failed revalidation leaves the stored copy
  *    untouched, still old, still labeled; nothing is ever masked.
+ * 5. Navigation last-known-good + freshness policies (PWA v4): successful
+ *    HTML navigations are stored (capped, oldest-first) as labeled page
+ *    copies; when the network fails a later navigation to the SAME url, the
+ *    stored copy is served and its injected timestamp lets the page admit
+ *    "you are reading a stored copy of this page". Per-endpoint freshness
+ *    policies (public/sw-policy.js, shared with the tests) decide how old an
+ *    emergency copy may be: past the warn window it is served with class
+ *    "old" (X-EC-LKG-CLASS) so the UI labels it louder; past the hard TTL it
+ *    is NOT served at all (deleted, honest failure), because for a
+ *    time-sensitive feed a clear failure beats very old data.
  */
+importScripts('/sw-policy.js')
+
 const SHELL_CACHE = 'ec-shell-v1'
 const API_CACHE = 'ec-api-lkg-v1'
+const NAV_CACHE = 'ec-nav-lkg-v1'
 const API_LKG_MAX_ENTRIES = 60
+const NAV_LKG_MAX_ENTRIES = 20
 const API_LKG_TIMEOUT_MS = 5000
+// navigations get their own network-first timeout: a dead network must fail
+// over to the stored page copy fast (OS-level TCP timeouts can take minutes
+// on a silently dropped connection, which would leave the user on a spinner
+// far longer than any honest "this page is a stored copy" answer)
+const NAV_TIMEOUT_MS = 10000
 // background revalidation gets a longer leash than the live path: a paused
 // or flaky connection often needs more than 5 s to come back
 const REVALIDATE_TIMEOUT_MS = 30000
@@ -41,6 +58,10 @@ const SYNC_TAG = 'ec-lkg-revalidate'
 // endpoints that must never be cached or served stale (auth sessions,
 // analytics beacons, push subscription plumbing)
 const API_EXCLUDE = ['/api/auth/', '/api/analytics/', '/api/push/']
+// the navigation marker is injected before the closing body tag of a STORED
+// copy only; live documents never carry it, so its presence is the honest
+// signal that this document came from the navigation last-known-good store
+const NAV_BODY_CLOSE_RE = /<\/body>/i
 
 self.addEventListener('install', (event) => {
  // Precache the app shell during install so the very first visit can still
@@ -59,7 +80,7 @@ self.addEventListener('activate', (event) => {
  event.waitUntil(
   (async () => {
    const names = await caches.keys()
-   const keep = new Set([SHELL_CACHE, API_CACHE])
+   const keep = new Set([SHELL_CACHE, API_CACHE, NAV_CACHE])
    await Promise.all(names.filter((n) => !keep.has(n)).map((n) => caches.delete(n)))
    await self.clients.claim()
   })()
@@ -132,6 +153,58 @@ async function evictApiLkg(cache) {
  } catch (err) {
   // eviction is housekeeping, never load-bearing
  }
+}
+
+// ---- PWA v4 navigation last-known-good helpers -----------------------------
+
+// store an HTML navigation as a labeled page copy: same body plus an injected
+// one-line script the page reads to admit it is a stored copy, and a
+// timestamp header for oldest-first eviction
+async function putNavLkg(cache, request, response) {
+ try {
+  const ct = response.headers.get('content-type') || ''
+  if (!ct.includes('text/html')) return
+  const text = await response.clone().text()
+  if (!NAV_BODY_CLOSE_RE.test(text)) return
+  const at = Date.now()
+  const tagged = text.replace(NAV_BODY_CLOSE_RE, (m) => `<script>window.__EC_NAV_LKG_AT=${at};</script>${m}`)
+  const headers = new Headers(response.headers)
+  headers.set('X-EC-NAV-LKG-AT', String(at))
+  // stored copies must never be confused with live answers by other caches
+  headers.set('Cache-Control', 'no-store')
+  await cache.put(request, new Response(tagged, { status: response.status, headers }))
+  await evictNavLkg(cache)
+ } catch (err) {
+  // a tagging failure must never break the live navigation path
+ }
+}
+
+async function evictNavLkg(cache) {
+ try {
+  const keys = await cache.keys()
+  if (keys.length <= NAV_LKG_MAX_ENTRIES) return
+  const withTimes = await Promise.all(
+   keys.map(async (k) => {
+    const hit = await cache.match(k)
+    const at = hit ? Number(hit.headers.get('X-EC-NAV-LKG-AT') || 0) : 0
+    return { key: k, at }
+   })
+  )
+  withTimes.sort((a, b) => a.at - b.at)
+  const overflow = withTimes.length - NAV_LKG_MAX_ENTRIES
+  for (let i = 0; i < overflow; i++) await cache.delete(withTimes[i].key)
+ } catch (err) {
+  // eviction is housekeeping, never load-bearing
+ }
+}
+
+// serve the stored page copy for THIS url on a navigation failure; the
+// injected marker inside the body is what the page will read and admit
+async function serveNavLkg(request) {
+ const cache = await caches.open(NAV_CACHE)
+ const stored = await cache.match(request)
+ if (!stored) return null
+ return new Response(await stored.arrayBuffer(), { status: stored.status, headers: new Headers(stored.headers) })
 }
 
 // ---- PWA v3 background revalidation ---------------------------------------
@@ -220,15 +293,26 @@ self.addEventListener('sync', (event) => {
 
 // serve the stored LKG copy with loud staleness headers; returns null when
 // nothing was stored (the caller then lets the original network error surface)
+// v4: the per-endpoint freshness policy decides whether the stored copy may
+// serve at all (past the hard TTL it must not) and how the UI should label it
 async function serveApiLkg(request) {
  const cache = await caches.open(API_CACHE)
  const stored = await cache.match(request)
  if (!stored) return null
  const at = Number(stored.headers.get('X-EC-LKG-AT') || 0)
  const ageSec = at ? Math.max(1, Math.round((Date.now() - at) / 1000)) : 0
+ const policy = lkgPolicyFor(new URL(request.url).pathname)
+ if (lkgRefused(ageSec, policy)) {
+  // far past its useful freshness for a time-sensitive feed: the emergency
+  // copy is deleted and the request fails honestly instead of serving it
+  await cache.delete(request)
+  return null
+ }
  const headers = new Headers(stored.headers)
  headers.set('X-EC-LKG', '1')
  headers.set('X-EC-LKG-AGE', String(ageSec))
+ headers.set('X-EC-LKG-CLASS', lkgClassFor(ageSec, policy))
+ headers.set('X-EC-LKG-TTL-SECS', String(policy.hardSec))
  headers.delete('X-EC-LKG-AT')
  return new Response(await stored.arrayBuffer(), { status: stored.status, headers })
 }
@@ -243,19 +327,33 @@ self.addEventListener('fetch', (event) => {
 
  try {
   if (req.mode === 'navigate') {
+   // PWA v4: network first; every ok HTML navigation is stored as a labeled
+   // page copy (capped, oldest-first). On a navigation failure the stored
+   // copy of THIS url is served (its marker lets the page admit the fact);
+   // without one, the generic cached shell; without that, the honest
+   // fallback page.
    event.respondWith(
     (async () => {
+     const ctrl = new AbortController()
+     const timer = setTimeout(() => ctrl.abort(), NAV_TIMEOUT_MS)
+     let res = null
      try {
-      const res = await fetch(req)
-      if (res && res.ok) {
-       const cache = await caches.open(SHELL_CACHE)
-       cache.put(req, res.clone())
-      }
-      return res
+      res = await fetch(req, { signal: ctrl.signal })
      } catch (err) {
-      const cached = (await caches.match(req)) || (await caches.match('/'))
-      return cached || offlineFallback()
+      clearTimeout(timer)
+      const stored = await serveNavLkg(req)
+      if (stored) return stored
+      const shell = await caches.match('/')
+      if (shell) return shell
+      return offlineFallback()
+     } finally {
+      clearTimeout(timer)
      }
+     if (res && res.ok) {
+      const cache = await caches.open(NAV_CACHE)
+      await putNavLkg(cache, req, res)
+     }
+     return res
     })(),
    )
    return
@@ -284,7 +382,8 @@ self.addEventListener('fetch', (event) => {
   if (isApiLkgCandidate(url)) {
    // PWA v2: network first with a timeout, pass reachable-server answers
    // (including errors) through untouched, and only when the network itself
-   // fails serve the labeled last known good copy
+   // fails serve the labeled last known good copy (v4: the freshness policy
+   // may refuse it entirely once it is past the endpoint's hard TTL)
    event.respondWith(
     (async () => {
      const ctrl = new AbortController()
@@ -307,7 +406,7 @@ self.addEventListener('fetch', (event) => {
        )
        return stale
       }
-      throw err // nothing stored: the caller sees the real network failure
+      throw err // nothing stored (or the policy refused it): the caller sees the real network failure
      } finally {
       clearTimeout(timer)
      }

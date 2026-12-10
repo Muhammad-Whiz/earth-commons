@@ -27,11 +27,24 @@ import { WifiOff, DatabaseZap } from 'lucide-react'
  * a failed revalidation keeps the label and the truth is never masked. The
  * worker also registers a Background Sync where the browser supports it, so
  * connectivity restoration triggers a sweep even with no page open.
+ *
+ * v4 rows: two honesty upgrades. (1) Navigation last-known-good: when the
+ * worker serves a STORED copy of this document after a navigation failure,
+ * the stored HTML carries an injected window.__EC_NAV_LKG_AT timestamp that
+ * this component reads and admits in the banner ("stored page copy" with its
+ * true age); a fresh live navigation never carries the marker, so the row
+ * disappears exactly when the page is truly fresh. (2) Freshness classes:
+ * the worker now answers each emergency API copy with an X-EC-LKG-CLASS of
+ * "fresh" or "old" against the per-endpoint policy in public/sw-policy.js,
+ * and rows older than the policy warn window are labeled "old" in the
+ * banner. A copy past the endpoint's hard TTL is refused by the worker
+ * entirely (honest failure), so no emergency copy can serve silently forever.
  */
 
 interface StaleEntry {
  ageSec: number
  servedAt: number
+ cls?: 'fresh' | 'old'
 }
 
 const SWEEP_INTERVAL_MS = 30000
@@ -43,6 +56,12 @@ let staleWatcherInstalled = false
 // mutation, so the component reads it with useSyncExternalStore and never
 // needs a setState inside an effect
 let staleBannerText = ''
+// v4: age of the STORED page copy this document was served from, when the
+// navigation came from the worker's navigation last-known-good store. It is
+// deliberately NOT cleared by the online handler (clearStale) because coming
+// back online does not refresh this document: only a fresh live navigation
+// (which re-runs the module and finds no marker) clears it.
+let navLkgAgeSec: number | null = null
 
 function emitStale() {
  staleBannerText = computeStaleText()
@@ -51,16 +70,20 @@ function emitStale() {
 }
 
 function computeStaleText(): string {
- if (staleStore.size === 0) return ''
- const entries = [...staleStore.entries()].sort((a, b) => a[1].ageSec - b[1].ageSec)
- const freshest = entries[0]
- const shown = entries.slice(0, 3).map(([p]) => p).join(', ')
- const more = entries.length > 3 ? ` and ${entries.length - 3} more` : ''
- return `${freshest ? formatAge(freshest[1].ageSec) : ''} | ${shown}${more}`
+ const rows: { label: string; ageSec: number }[] = []
+ if (navLkgAgeSec !== null) rows.push({ label: 'stored page copy (this document)', ageSec: navLkgAgeSec })
+ for (const [p, e] of staleStore.entries()) rows.push({ label: p, ageSec: e.ageSec })
+ if (rows.length === 0) return ''
+ rows.sort((a, b) => a.ageSec - b.ageSec)
+ const freshest = rows[0]
+ const shown = rows.slice(0, 3).map((r) => r.label).join(', ')
+ const more = rows.length > 3 ? ` and ${rows.length - 3} more` : ''
+ const cls = staleStore.get(freshest.label)?.cls
+ return `${formatAge(freshest.ageSec)}${cls === 'old' ? ' (old)' : ''} | ${shown}${more}`
 }
 
-function markStale(path: string, ageSec: number) {
- staleStore.set(path, { ageSec, servedAt: Date.now() })
+function markStale(path: string, ageSec: number, cls?: 'fresh' | 'old') {
+ staleStore.set(path, { ageSec, servedAt: Date.now(), cls })
  // keep the banner focused: at most 8 endpoints, oldest dropped
  if (staleStore.size > 8) {
   const oldest = [...staleStore.entries()].sort((a, b) => a[1].servedAt - b[1].servedAt)[0]
@@ -112,6 +135,18 @@ function syncSweeper() {
 function installStaleWatcher() {
  if (staleWatcherInstalled || typeof window === 'undefined') return
  staleWatcherInstalled = true
+ // v4: admit a stored page copy. Live documents never carry the marker; the
+ // injected timestamp exists only in copies the worker served on a
+ // navigation failure.
+ try {
+  const navAt = (window as unknown as { __EC_NAV_LKG_AT?: number }).__EC_NAV_LKG_AT
+  if (typeof navAt === 'number' && navAt > 0) {
+   navLkgAgeSec = Math.max(1, Math.round((Date.now() - navAt) / 1000))
+   emitStale()
+  }
+ } catch {
+  // the marker read is best-effort honesty, never load-bearing
+ }
  const original = window.fetch.bind(window)
  window.fetch = async (...args: Parameters<typeof fetch>) => {
   const res = await original(...args)
@@ -121,7 +156,8 @@ function installStaleWatcher() {
    if (url.origin === window.location.origin && url.pathname.startsWith('/api/')) {
     if (res.headers.get('X-EC-LKG') === '1') {
      const age = Number(res.headers.get('X-EC-LKG-AGE') || '0')
-     markStale(url.pathname, Number.isFinite(age) ? age : 0)
+     const cls = res.headers.get('X-EC-LKG-CLASS') === 'old' ? 'old' : 'fresh'
+     markStale(url.pathname, Number.isFinite(age) ? age : 0, cls)
     } else {
      markFresh(url.pathname)
     }
