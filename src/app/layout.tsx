@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { AppProviders } from "@/components/auth/providers";
 import { AnalyticsBeacon } from "@/components/earth/analytics-beacon";
 import { PwaShell } from "@/components/earth/pwa-shell";
+import { IdleMount } from "@/components/earth/idle-mount";
 
 const display = Fraunces({
   variable: "--font-display",
@@ -164,7 +165,7 @@ export default function RootLayout({
           <AppProviders>
             {children}
             <AnalyticsBeacon />
-            <PwaShell />
+            <IdleMount timeoutMs={2500}><PwaShell /></IdleMount>
             <Toaster />
           </AppProviders>
         </ThemeProvider>

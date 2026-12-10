@@ -10,6 +10,7 @@ import { OnboardingTour, HelpTourButton } from '@/components/earth/onboarding-to
 import { DepartmentHelp } from '@/components/earth/department-help'
 import { AlertsBell } from '@/components/earth/alerts-bell'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { IdleMount } from '@/components/earth/idle-mount'
 
 /**
  * Department views are code-split: each department's component (and its heavy
@@ -161,7 +162,7 @@ export default function EarthCommonsApp() {
 
  return (
  <div className="h-screen flex flex-col overflow-hidden">
- <OnboardingTour />
+ <IdleMount><OnboardingTour /></IdleMount>
  {/* floating Let's Solve It: one click opens the place + problem solver
  from any department. Hidden inside its own department. */}
  {activeDept !== 'solutions' && (
@@ -202,7 +203,7 @@ export default function EarthCommonsApp() {
  <Github className="h-4 w-4" />
  </Button>
  </a>
- <AlertsBell />
+ <IdleMount placeholder={<div className="h-9 w-9" aria-hidden="true" />}><AlertsBell /></IdleMount>
  <HelpTourButton />
  <AuthMenu />
  <ThemeToggle />
@@ -260,7 +261,7 @@ export default function EarthCommonsApp() {
  <main className="flex-1 flex flex-col min-h-0">
  <div className="px-4 pt-3 hidden sm:block">
  <h1 className="text-lg font-semibold tracking-tight">{DEPT_TITLES[activeDept]}</h1>
- <DepartmentHelp dept={activeDept} />
+ <IdleMount><DepartmentHelp dept={activeDept} /></IdleMount>
  </div>
  {activeDept === 'atlas' && <AtlasView />}
  {activeDept === 'mapy' && <MapyView />}

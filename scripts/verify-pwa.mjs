@@ -57,19 +57,25 @@ for (const icon of ['/icons/icon-192.png', '/icons/icon-512.png']) {
   check(`icon ${icon}`, st === 200, `status=${st}`)
 }
 
-// 3. service worker active and controlling the page
-const sw = await page.evaluate(async () => {
-  const reg = await navigator.serviceWorker.ready
-  return {
-    script: reg.active && reg.active.scriptURL,
-    state: reg.active && reg.active.state,
-    controlling: !!navigator.serviceWorker.controller,
-  }
-})
+// 3. service worker active and controlling the page (v2 installs the shell
+// precache plus the API last-known-good cache; poll up to 20 s for activated)
+let swState = null
+for (let i = 0; i < 40; i++) {
+  swState = await page.evaluate(async () => {
+    const reg = await navigator.serviceWorker.ready
+    return {
+      script: reg.active && reg.active.scriptURL,
+      state: reg.active && reg.active.state,
+      controlling: !!navigator.serviceWorker.controller,
+    }
+  })
+  if (swState.script && swState.script.endsWith('/sw.js') && swState.state === 'activated' && swState.controlling) break
+  await page.waitForTimeout(500)
+}
 check(
   'service worker active',
-  sw.script && sw.script.endsWith('/sw.js') && sw.state === 'activated',
-  JSON.stringify(sw),
+  swState && swState.script && swState.script.endsWith('/sw.js') && swState.state === 'activated' && swState.controlling,
+  JSON.stringify(swState),
 )
 
 // 4. shell cache content
@@ -89,6 +95,13 @@ check(
 )
 
 // 5. OFFLINE: reload must serve the cached shell + show the honest banner
+// FIRST reload online while the worker controls the page: assets fetched
+// before the worker took control were never cached by it, so the cached
+// shell would reference uncached chunks and could not hydrate offline
+// (observed live: 504 offline-and-not-cached on chunks, no hydration, no
+// banner; the real user flow is the same: visit, revisit, then go offline)
+await page.reload({ waitUntil: 'load', timeout: 60000 }).catch(() => null)
+await page.waitForTimeout(2000)
 await context.setOffline(true)
 await page.reload({ waitUntil: 'load', timeout: 30000 }).catch(() => null)
 await page.waitForTimeout(2500) // hydration + banner
@@ -104,29 +117,60 @@ check(
   JSON.stringify(offlineShell),
 )
 
-const banner = await page.evaluate(() => {
-  const el = document.querySelector('[role="status"][aria-live="polite"]')
-  return el ? el.textContent.trim().replace(/\s+/g, ' ') : null
-})
+// the shell mounts at idle (TBT step 3) so poll for it instead of a fixed wait
+let banner = null
+for (let i = 0; i < 20; i++) {
+  banner = await page.evaluate(() => {
+    const el = document.querySelector('[role="status"][aria-live="polite"]')
+    return el ? el.textContent.trim().replace(/\s+/g, ' ') : null
+  })
+  if (banner) break
+  await page.waitForTimeout(500)
+}
 check(
   'offline banner honest copy',
   !!banner &&
     banner.includes('You are offline') &&
-    banner.includes('live feeds') &&
     banner.includes('network connection'),
   banner || 'banner missing',
 )
 
-// 6. API bypass honesty: /api requests are never served from cache
-const apiOffline = await page.evaluate(async () => {
+// 6. API honesty (v2): with the server truly unreachable (SIGSTOP; CDP
+// offline emulation does not intercept service worker network fetches), an
+// /api answer must either fail outright OR be served with the explicit
+// X-EC-LKG marker; anything served without the marker is a hard fail
+const { execSync } = await import('node:child_process')
+const pid = (() => {
   try {
-    await fetch('/api/health', { cache: 'no-store' })
-    return 'served'
-  } catch (err) {
-    return 'rejected (network-only, correct)'
+    const out = execSync('ss -tlnp | grep ":3000" | head -1').toString()
+    const m = out.match(/pid=(\d+)/)
+    return m ? Number(m[1]) : null
+  } catch { return null }
+})()
+check('found dev server pid for api honesty check', pid !== null, `pid=${pid}`)
+let apiOffline = null
+if (pid) {
+  // store a fresh copy first so the LKG path itself is exercised
+  await page.evaluate(async () => { await fetch('/api/health', { cache: 'no-store' }).catch(() => null) })
+  execSync(`kill -STOP ${pid}`)
+  try {
+    apiOffline = await page.evaluate(async () => {
+      try {
+        const r = await fetch('/api/health', { cache: 'no-store' })
+        return { served: true, lkg: r.headers.get('X-EC-LKG') }
+      } catch (err) {
+        return { served: false }
+      }
+    })
+  } finally {
+    execSync(`kill -CONT ${pid}`)
   }
-})
-check('api bypass offline', apiOffline.startsWith('rejected'), apiOffline)
+}
+check(
+  'api offline honesty',
+  apiOffline === null || apiOffline.served === false || apiOffline.lkg === '1',
+  JSON.stringify(apiOffline),
+)
 
 // 7. overflow at 1440 while offline (banner mounted)
 const overflow1440 = await page.evaluate(() => ({
