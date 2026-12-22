@@ -1,0 +1,1 @@
+nextjs,typescript,geography,education,open-data,maps
